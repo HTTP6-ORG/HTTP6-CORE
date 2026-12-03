@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>HTTP6 Architecture for Human-Admitted Runtimes and Proof-Bearing Channels</title>
+<meta content="Frank Dylan Rosario" name="author">
+<meta content="
+       This document describes the HTTP6 reference architecture for delegated web and application programming interface operations. A human approval admits a measured runtime for a named service and policy. Participating runtimes exchange distinct request, response, and liveness records. An authoritative state service tracks used proof positions, completed operations, and recovery epochs. The document describes an HTTPS compatibility path, a managed browser workspace, and a proposed native authenticated and encrypted channel. It defines trust boundaries, deployment roles, and engineering acceptance gates for browser delivery, fleet recovery, and streaming. The native design identifies choices that require a separate interoperable wire specification and independent validation. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="delegated authorization" name="keyword">
+<meta content="runtime attestation" name="keyword">
+<meta content="fleet recovery" name="keyword">
+<meta content="draft-rosario-http6-proof-native-architecture-00" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.13.7
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.4
+    lxml 6.0.3
+    natsort 8.4.0
+    platformdirs 4.4.0
+    pycountry 26.2.16
+    pypdf 6.7.2
+    PyYAML 6.0.3
+    requests 2.32.5
+    wcwidth 0.9.5
+-->
+<link href="draft-rosario-http6-proof-native-architecture-00.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">/*
+
+  NOTE: Changes at the bottom of this file overrides some earlier settings.
+
+  Once the style has stabilized and has been adopted as an official RFC style,
+  this can be consolidated so that style settings occur only in one place, but
+  for now the contents of this file consists first of the initial CSS work as
+  provided to the RFC Formatter (xml2rfc) work, followed by itemized and
+  commented changes found necessary during the development of the v3
+  formatters.
+
+*/
+
+/* fonts */
+
+
+
+
+:root {
+  --font-sans: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --font-serif: 'Noto Serif', 'Times', 'Times New Roman', serif;
+  --font-mono: 'Roboto Mono', Courier, 'Courier New', monospace;
+}
+
+@viewport {
+  zoom: 1.0;
+}
+@-ms-viewport {
+  width: extend-to-zoom;
+  zoom: 1.0;
+}
+/* general and mobile first */
+html {
+}
+body {
+  max-width: 90%;
+  margin: 1.5em auto;
+  color: #222;
+  background-color: #fff;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  overflow-wrap: break-word;
+}
+.ears {
+  display: none;
+}
+
+/* headings */
+#title, h1, h2, h3, h4, h5, h6 {
+  margin: 1em 0 0.5em;
+  font-weight: bold;
+  line-height: 1.3;
+}
+#title {
+  clear: both;
+  border-bottom: 1px solid #ddd;
+  margin: 0 0 0.5em 0;
+  padding: 1em 0 0.5em;
+}
+.author {
+  padding-bottom: 4px;
+}
+h1 {
+  font-size: 26px;
+  margin: 1em 0;
+}
+h2 {
+  font-size: 22px;
+  margin-top: -20px;  /* provide offset for in-page anchors */
+  padding-top: 33px;
+}
+h3 {
+  font-size: 18px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h4 {
+  font-size: 16px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h5, h6 {
+  font-size: 14px;
+}
+#n-copyright-notice {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+}
+/* general structure */
+p {
+  padding: 0;
+  margin: 0 0 1em 0;
+  text-align: left;
+}
+div, span {
+  position: relative;
+}
+div {
+  margin: 0;
+}
+.alignRight.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignRight.art-text pre {
+  padding: 0;
+}
+.alignRight {
+  margin: 1em 0;
+}
+.alignRight > *:first-child {
+  border: none;
+  margin: 0;
+  float: right;
+  clear: both;
+}
+.alignRight > *:nth-child(2) {
+  clear: both;
+  display: block;
+  border: none;
+}
+svg {
+  display: block;
+}
+@media print {
+  svg {
+    max-height: 850px;
+    max-width: 660px;
+  }
+}
+svg[font-family~="serif" i], svg [font-family~="serif" i] {
+  font-family: var(--font-serif);
+}
+svg[font-family~="sans-serif" i], svg [font-family~="sans-serif" i] {
+  font-family: var(--font-sans);
+}
+svg[font-family~="monospace" i], svg [font-family~="monospace" i] {
+  font-family: var(--font-mono);
+}
+.alignCenter.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignCenter.art-text pre {
+  padding: 0;
+}
+.alignCenter {
+  margin: 1em 0;
+}
+.alignCenter > *:first-child {
+  display: table;
+  border: none;
+  margin: 0 auto;
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 1em 2em;
+}
+ol ol, ul ul, ol ul, ul ol {
+  margin-left: 1em;
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+.ulCompact li {
+  margin: 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+}
+ul.empty li, .ulEmpty li {
+  margin-top: 0.5em;
+}
+ul.ulBare, li.ulBare {
+  margin-left: 0em !important;
+}
+ul.compact, .ulCompact,
+ol.compact, .olCompact {
+  line-height: 100%;
+  margin: 0 0 0 2em;
+}
+
+/* definition lists */
+dl {
+}
+dl > dt {
+  float: left;
+  margin-right: 1em;
+}
+/* 
+dl.nohang > dt {
+  float: none;
+}
+*/
+dl > dd {
+  margin-bottom: .8em;
+  min-height: 1.3em;
+}
+dl.compact > dd, .dlCompact > dd {
+  margin-bottom: 0em;
+}
+dl > dd > dl {
+  margin-top: 0.5em;
+  margin-bottom: 0em;
+}
+
+/* links */
+a {
+  text-decoration: none;
+}
+a[href] {
+  color: #22e; /* Arlen: WCAG 2019 */
+}
+a[href]:hover {
+  background-color: #f2f2f2;
+}
+figcaption a[href],
+a[href].selfRef {
+  color: #222;
+}
+/* XXX probably not this:
+a.selfRef:hover {
+  background-color: transparent;
+  cursor: default;
+} */
+
+/* Figures */
+tt, code, pre {
+  background-color: #f9f9f9;
+  font-family: var(--font-mono);
+}
+pre {
+  border: 1px solid #eee;
+  margin: 0;
+  padding: 1em;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0;
+}
+figure blockquote {
+  margin: 0.8em 0.4em 0.4em;
+}
+figcaption {
+  font-style: italic;
+  margin: 0 0 1em 0;
+}
+@media screen {
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+    max-width: calc(100% - 22px);
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 1.2em 2em;
+}
+blockquote {
+  background-color: #f9f9f9;
+  color: #111; /* Arlen: WCAG 2019 */
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  margin: 1em 0;
+}
+blockquote > *:last-child {
+  margin-bottom: 0;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+.xref {
+  overflow-wrap: normal;
+}
+
+/* tables */
+table {
+  width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  border: 1px solid #eee;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5em 0.75em;
+}
+th {
+  text-align: left;
+  background-color: #e9e9e9;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f5f5f5;
+}
+table caption {
+  font-style: italic;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+table p {
+  /* XXX to avoid bottom margin on table row signifiers. If paragraphs should
+     be allowed within tables more generally, it would be far better to select on a class. */
+  margin: 0;
+}
+sub,
+sup {
+ white-space: nowrap;
+}
+
+/* pilcrow */
+a.pilcrow {
+  color: #666; /* Arlen: AHDJ 2019 */
+  text-decoration: none;
+  visibility: hidden;
+  user-select: none;
+  -ms-user-select: none;
+  -o-user-select:none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media screen {
+  aside:hover > a.pilcrow,
+  p:hover > a.pilcrow,
+  blockquote:hover > a.pilcrow,
+  div:hover > a.pilcrow,
+  li:hover > a.pilcrow,
+  pre:hover > a.pilcrow {
+    visibility: visible;
+  }
+  a.pilcrow:hover {
+    background-color: transparent;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+}
+.bcp14 {
+  font-variant: small-caps;
+}
+
+.role {
+  font-variant: all-small-caps;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: 0.9em;
+}
+#identifiers dt {
+  width: 3em;
+  clear: left;
+}
+#identifiers dd {
+  float: left;
+  margin-bottom: 0;
+}
+/* Fix PDF info block run off issue */
+@media print {
+  #identifiers dd {
+    max-width: 100%;
+  }
+}
+#identifiers .authors .author {
+  display: inline-block;
+  margin-right: 1.5em;
+}
+#identifiers .authors .org {
+  font-style: italic;
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #666; /* Arlen: WCAG 2019 */
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+}
+.docInfo .prepared {
+  float: left;
+}
+.docInfo .prepared {
+  float: right;
+}
+
+/* table of contents */
+#toc  {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+}
+nav.toc ul {
+  margin: 0 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+nav.toc li {
+  line-height: 1.3em;
+  margin: 0.75em 0;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+/* references */
+.references dt {
+  text-align: right;
+  font-weight: bold;
+  min-width: 7em;
+}
+.references dd {
+  margin-left: 8em;
+  overflow: auto;
+}
+
+.refInstance {
+  margin-bottom: 1.25em;
+}
+
+.refSubseries {
+  margin-bottom: 1.25em;
+}
+
+.references .ascii {
+  margin-bottom: 0.25em;
+}
+
+/* index */
+.index ul {
+  margin: 0 0 0 1em;
+  padding: 0;
+  list-style: none;
+}
+.index ul ul {
+  margin: 0;
+}
+.index li {
+  margin: 0;
+  text-indent: -2em;
+  padding-left: 2em;
+  padding-bottom: 5px;
+}
+.indexIndex {
+  margin: 0.5em 0 1em;
+}
+.index a {
+  font-weight: 700;
+}
+/* make the index two-column on all but the smallest screens */
+@media (min-width: 600px) {
+  .index ul {
+    -moz-column-count: 2;
+    -moz-column-gap: 20px;
+  }
+  .index ul ul {
+    -moz-column-count: 1;
+    -moz-column-gap: 0;
+  }
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  margin: 1em 0;
+}
+
+address.vcard .nameRole {
+  font-weight: 700;
+  margin-left: 0;
+}
+address.vcard .label {
+  font-family: var(--font-sans);
+  margin: 0.5em 0;
+}
+address.vcard .type {
+  display: none;
+}
+.alternative-contact {
+  margin: 1.5em 0 1em;
+}
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+
+/* temporary notes */
+.rfcEditorRemove::before {
+  position: absolute;
+  top: 0.2em;
+  right: 0.2em;
+  padding: 0.2em;
+  content: "The RFC Editor will remove this note";
+  color: #9e2a00; /* Arlen: WCAG 2019 */
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+}
+.rfcEditorRemove {
+  position: relative;
+  padding-top: 1.8em;
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  border-radius: 3px;
+}
+.cref {
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+/* alternative layout for smaller screens */
+@media screen and (max-width: 1023px) {
+  body {
+    padding-top: 2em;
+  }
+  #title {
+    padding: 1em 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 20px;
+    margin-top: -18px;  /* provide offset for in-page anchors */
+    padding-top: 38px;
+  }
+  #identifiers dd {
+    max-width: 60%;
+  }
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 0;
+    margin: 0;
+    background-color: inherit;
+    border-bottom: 1px solid #ccc;
+  }
+  #toc h2 {
+    margin: -1px 0 0 0;
+    padding: 4px 0 4px 6px;
+    padding-right: 1em;
+    min-width: 190px;
+    font-size: 1.1em;
+    text-align: right;
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+  }
+  #toc h2::before { /* css hamburger */
+    float: right;
+    position: relative;
+    width: 1em;
+    height: 1px;
+    left: -164px;
+    margin: 6px 0 0 0;
+    background: white none repeat scroll 0 0;
+    box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+    content: "";
+  }
+  #toc nav {
+    display: none;
+    padding: 0.5em 1em 1em;
+    overflow: auto;
+    height: calc(100vh - 48px);
+    border-left: 1px solid #ddd;
+  }
+}
+
+/* alternative layout for wide screens */
+@media screen and (min-width: 1024px) {
+  body {
+    max-width: 724px;
+    margin: 42px auto;
+    padding-left: 1.5em;
+    padding-right: 29em;
+  }
+  #toc {
+    position: fixed;
+    top: 42px;
+    right: 42px;
+    width: 25%;
+    margin: 0;
+    padding: 0 1em;
+    z-index: 1;
+  }
+  #toc h2 {
+    border-top: none;
+    border-bottom: 1px solid #ddd;
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+    padding: 0.25em 1em 1em 0;
+  }
+  #toc nav {
+    display: block;
+    height: calc(90vh - 84px);
+    bottom: 0;
+    padding: 0.5em 0 0;
+    overflow: auto;
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc, #n-introduction {
+    page-break-before: always;
+  }
+  #toc {
+    border-top: none;
+    padding-top: 0;
+  }
+  figure, pre {
+    page-break-inside: avoid;
+  }
+  figure {
+    overflow: scroll;
+  }
+  .breakable pre {
+    break-inside: auto;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  h2+*, h3+*, h4+*, h5+*, h6+* {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+/* This is commented out here, as the string-set: doesn't
+   pass W3C validation currently */
+/*
+.ears thead .left {
+  string-set: ears-top-left content();
+}
+
+.ears thead .center {
+  string-set: ears-top-center content();
+}
+
+.ears thead .right {
+  string-set: ears-top-right content();
+}
+
+.ears tfoot .left {
+  string-set: ears-bottom-left content();
+}
+
+.ears tfoot .center {
+  string-set: ears-bottom-center content();
+}
+
+.ears tfoot .right {
+  string-set: ears-bottom-right content();
+}
+*/
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+  /* The following is commented out here, but set appropriately by in code, as
+     the content depends on the document */
+  /*
+  @top-left {
+    content: 'Internet-Draft';
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-left {
+    content: string(ears-top-left);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-center {
+    content: string(ears-top-center);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-right {
+    content: string(ears-top-right);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @bottom-left {
+    content: string(ears-bottom-left);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-center {
+    content: string(ears-bottom-center);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-right {
+      content: '[Page ' counter(page) ']';
+      vertical-align: top;
+      border-top: solid 1px #ccc;
+  }
+  */
+
+}
+
+/* Changes introduced to fix issues found during implementation */
+/* Make sure links are clickable even if overlapped by following H* */
+a {
+  z-index: 2;
+}
+/* Separate body from document info even without intervening H1 */
+section {
+  clear: both;
+}
+
+
+/* Top align author divs, to avoid names without organization dropping level with org names */
+.author {
+  vertical-align: top;
+}
+
+/* Leave room in document info to show Internet-Draft on one line */
+#identifiers dt {
+  width: 8em;
+}
+
+/* Don't waste quite as much whitespace between label and value in doc info */
+#identifiers dd {
+  margin-left: 1em;
+}
+
+/* Give floating toc a background color (needed when it's a div inside section */
+#toc {
+  background-color: white;
+}
+
+/* Make the collapsed ToC header render white on gray also when it's a link */
+@media screen and (max-width: 1023px) {
+  #toc h2 a,
+  #toc h2 a:link,
+  #toc h2 a:focus,
+  #toc h2 a:hover,
+  #toc a.toplink,
+  #toc a.toplink:hover {
+    color: white;
+    background-color: #444;
+    text-decoration: none;
+  }
+}
+
+/* Give the bottom of the ToC some whitespace */
+@media screen and (min-width: 1024px) {
+  #toc {
+    padding: 0 0 1em 1em;
+  }
+}
+
+/* Style section numbers with more space between number and title */
+.section-number {
+  padding-right: 0.5em;
+}
+
+/* prevent monospace from becoming overly large */
+tt, code, pre {
+  font-size: 95%;
+}
+
+/* Fix the height/width aspect for ascii art*/
+.sourcecode pre,
+.art-text pre {
+  line-height: 1.12;
+}
+
+
+/* Add styling for a link in the ToC that points to the top of the document */
+a.toplink {
+  float: right;
+  margin-right: 0.5em;
+}
+
+/* Fix the dl styling to match the RFC 7992 attributes */
+dl > dt,
+dl.dlParallel > dt {
+  float: left;
+  margin-right: 1em;
+}
+dl.dlNewline > dt {
+  float: none;
+}
+
+/* Provide styling for table cell text alignment */
+table td.text-left,
+table th.text-left {
+  text-align: left;
+}
+table td.text-center,
+table th.text-center {
+  text-align: center;
+}
+table td.text-right,
+table th.text-right {
+  text-align: right;
+}
+
+/* Make the alternative author contact information look less like just another
+   author, and group it closer with the primary author contact information */
+.alternative-contact {
+  margin: 0.5em 0 0.25em 0;
+}
+address .non-ascii {
+  margin: 0 0 0 2em;
+}
+
+/* With it being possible to set tables with alignment
+  left, center, and right, { width: 100%; } does not make sense */
+table {
+  width: auto;
+}
+
+/* Avoid reference text that sits in a block with very wide left margin,
+   because of a long floating dt label.*/
+.references dd {
+  overflow: visible;
+}
+
+/* Control caption placement */
+caption {
+  caption-side: bottom;
+}
+
+/* Limit the width of the author address vcard, so names in right-to-left
+   script don't end up on the other side of the page. */
+
+address.vcard {
+  max-width: 30em;
+  margin-right: auto;
+}
+
+/* For address alignment dependent on LTR or RTL scripts */
+address div.left {
+  text-align: left;
+}
+address div.right {
+  text-align: right;
+}
+
+/* Provide table alignment support.  We can't use the alignX classes above
+   since they do unwanted things with caption and other styling. */
+table.right {
+ margin-left: auto;
+ margin-right: 0;
+}
+table.center {
+ margin-left: auto;
+ margin-right: auto;
+}
+table.left {
+ margin-left: 0;
+ margin-right: auto;
+}
+
+/* Give the table caption label the same styling as the figcaption */
+caption a[href] {
+  color: #222;
+}
+
+@media print {
+  .toplink {
+    display: none;
+  }
+
+  /* avoid overwriting the top border line with the ToC header */
+  #toc {
+    padding-top: 1px;
+  }
+
+  /* Avoid page breaks inside dl and author address entries */
+  .vcard {
+    page-break-inside: avoid;
+  }
+
+}
+/* Tweak the bcp14 keyword presentation */
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+/* Tweak the invisible space above H* in order not to overlay links in text above */
+ h2 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 31px;
+ }
+ h3 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+ h4 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+/* Float artwork pilcrow to the right */
+@media screen {
+  .artwork a.pilcrow {
+    display: block;
+    line-height: 0.7;
+    margin-top: 0.15em;
+  }
+}
+/* Make pilcrows on dd visible */
+@media screen {
+  dd:hover > a.pilcrow {
+    visibility: visible;
+  }
+}
+/* Make the placement of figcaption match that of a table's caption
+   by removing the figure's added bottom margin */
+.alignLeft.art-text,
+.alignCenter.art-text,
+.alignRight.art-text {
+   margin-bottom: 0;
+}
+.alignLeft,
+.alignCenter,
+.alignRight {
+  margin: 1em 0 0 0;
+}
+/* In print, the pilcrow won't show on hover, so prevent it from taking up space,
+   possibly even requiring a new line */
+@media print {
+  a.pilcrow {
+    display: none;
+  }
+}
+/* Styling for the external metadata */
+div#external-metadata {
+  background-color: #eee;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  display: none;
+}
+div#internal-metadata {
+  padding: 0.5em;                       /* to match the external-metadata padding */
+}
+/* Styling for title RFC Number */
+h1#rfcnum {
+  clear: both;
+  margin: 0 0 -1em;
+  padding: 1em 0 0 0;
+}
+/* Make .olPercent look the same as <ol><li> */
+dl.olPercent > dd {
+  margin-bottom: 0.25em;
+  min-height: initial;
+}
+/* Give aside some styling to set it apart */
+aside {
+  border-left: 1px solid #ddd;
+  margin: 1em 0 1em 2em;
+  padding: 0.2em 2em;
+}
+aside > dl,
+aside > ol,
+aside > ul,
+aside > table,
+aside > p {
+  margin-bottom: 0.5em;
+}
+/* Additional page break settings */
+@media print {
+  figcaption, table caption {
+    page-break-before: avoid;
+  }
+  table {
+    page-break-inside: avoid;
+  }
+}
+/* Font size adjustments for print */
+@media print {
+  body  { font-size: 10pt;      line-height: normal; max-width: 96%; }
+  h1    { font-size: 1.72em;    padding-top: 1.5em; } /* 1*1.2*1.2*1.2 */
+  h2    { font-size: 1.44em;    padding-top: 1.5em; } /* 1*1.2*1.2 */
+  h3    { font-size: 1.2em;     padding-top: 1.5em; } /* 1*1.2 */
+  h4    { font-size: 1em;       padding-top: 1.5em; }
+  h5, h6 { font-size: 1em;      margin: initial; padding: 0.5em 0 0.3em; }
+}
+/* Sourcecode margin in print, when there's no pilcrow */
+@media print {
+  .artwork,
+  .artwork > pre,
+  .sourcecode {
+    margin-bottom: 1em;
+  }
+}
+/* Avoid narrow tables forcing too narrow table captions, which may render badly */
+table {
+  min-width: 20em;
+}
+/* ol type a */
+ol.type-a { list-style-type: lower-alpha; }
+ol.type-A { list-style-type: upper-alpha; }
+ol.type-i { list-style-type: lower-roman; }
+ol.type-I { list-style-type: upper-roman; }
+/* Apply the print table and row borders in general, on request from the RPC,
+and increase the contrast between border and odd row background slightly */
+table {
+  border: 1px solid #ddd;
+}
+td {
+  border-top: 1px solid #ddd;
+}
+tr {
+  break-inside: avoid;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f8f8f8;
+}
+/* Use style rules to govern display of the TOC. */
+@media screen and (max-width: 1023px) {
+  #toc nav { display: none; }
+  #toc.active nav { display: block; }
+}
+/* Add support for keepWithNext */
+.keepWithNext {
+  break-after: avoid-page;
+  break-after: avoid-page;
+}
+/* Add support for keepWithPrevious */
+.keepWithPrevious {
+  break-before: avoid-page;
+}
+/* Change the approach to avoiding breaks inside artwork etc. */
+figure, pre, table, .artwork, .sourcecode  {
+  break-before: auto;
+  break-after: auto;
+}
+/* Avoid breaks between <dt> and <dd> */
+dl {
+  break-before: auto;
+  break-inside: auto;
+}
+dt {
+  break-before: auto;
+  break-after: avoid-page;
+}
+dd {
+  break-before: avoid-page;
+  break-after: auto;
+  orphans: 3;
+  widows: 3
+}
+span.break, dd.break {
+  margin-bottom: 0;
+  min-height: 0;
+  break-before: auto;
+  break-inside: auto;
+  break-after: auto;
+}
+/* Undo break-before ToC */
+@media print {
+  #toc {
+    break-before: auto;
+  }
+}
+/* Text in compact lists should not get extra bottom margin space,
+   since that would makes the list not compact */
+ul.compact p, .ulCompact p,
+ol.compact p, .olCompact p {
+ margin: 0;
+}
+/* But the list as a whole needs the extra space at the end */
+section ul.compact,
+section .ulCompact,
+section ol.compact,
+section .olCompact {
+  margin-bottom: 1em;                    /* same as p not within ul.compact etc. */
+}
+/* The tt and code background above interferes with for instance table cell
+   backgrounds.  Changed to something a bit more selective. */
+tt, code {
+  background-color: transparent;
+}
+p tt, p code, li tt, li code, dt tt, dt code {
+  background-color: #f8f8f8;
+}
+/* Tweak the pre margin -- 0px doesn't come out well */
+pre {
+   margin-top: 0.5px;
+}
+/* Tweak the compact list text */
+ul.compact, .ulCompact,
+ol.compact, .olCompact,
+dl.compact, .dlCompact {
+  line-height: normal;
+}
+/* Don't add top margin for nested lists */
+li > ul, li > ol, li > dl,
+dd > ul, dd > ol, dd > dl,
+dl > dd > dl {
+  margin-top: initial;
+}
+/* Elements that should not be rendered on the same line as a <dt> */
+/* This should match the element list in writer.text.TextWriter.render_dl() */
+dd > div.artwork:first-child,
+dd > aside:first-child,
+dd > blockquote:first-child,
+dd > figure:first-child,
+dd > ol:first-child,
+dd > div.sourcecode:first-child,
+dd > table:first-child,
+dd > ul:first-child {
+  clear: left;
+}
+/* fix for weird browser behaviour when <dd/> is empty */
+dt+dd:empty::before{
+  content: "\00a0";
+}
+/* Make paragraph spacing inside <li> smaller than in body text, to fit better within the list */
+li > p {
+  margin-bottom: 0.5em
+}
+/* Don't let p margin spill out from inside list items */
+li > p:last-of-type:only-child {
+  margin-bottom: 0;
+}
+</style>
+
+<style>
+.project-review { border: 1px solid currentColor; border-radius: .4rem;
+  padding: .7rem 1rem; margin: 0 0 1.2rem; }
+.project-review p { margin: .4rem 0; }
+</style>
+</head>
+<body class="xml2rfc">
+<aside class="project-review" aria-label="Project review status">
+<p><strong>HTTP6 project review draft, revision 00</strong></p>
+<p>This architecture draft is offered for project review with intended Informational status.
+The IETF Datatracker records formal posting and the RFC Editor records RFC publication.</p>
+<p><a href="draft-rosario-http6-proof-native-architecture-00.md">Markdown</a> ·
+<a href="draft-rosario-http6-proof-native-architecture-00.xml">RFCXML v3</a> ·
+<a href="draft-rosario-http6-proof-native-architecture-00.txt">Plain text</a> ·
+<a href="SHA256SUMS">Checksums</a></p>
+</aside>
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">HTTP6 Proof-Native Architecture</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Rosario</td>
+<td class="center">Expires 6 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Individual Submission</dd>
+<dt class="label-published">Draft date:</dt>
+<dd class="published">
+<time datetime="2026-12-03" class="published">3 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Informational</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">F. D. Rosario, <span class="editor">Ed.</span>
+</div>
+<div class="org">Rosario Cybernetics</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">HTTP6 Architecture for Human-Admitted Runtimes and Proof-Bearing Channels</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document describes the HTTP6 reference architecture for delegated web and application programming interface operations. A human approval admits a measured runtime for a named service and policy. Participating runtimes exchange distinct request, response, and liveness records. An authoritative state service tracks used proof positions, completed operations, and recovery epochs. The document describes an HTTPS compatibility path, a managed browser workspace, and a proposed native authenticated and encrypted channel. It defines trust boundaries, deployment roles, and engineering acceptance gates for browser delivery, fleet recovery, and streaming. The native design identifies choices that require a separate interoperable wire specification and independent validation.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-deployment-profiles" class="internal xref">Deployment Profiles</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-the-architectural-question" class="internal xref">The architectural question</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-names-products-and-technolo" class="internal xref">Names, products, and technology layers</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-trust-principles-and-core-p" class="internal xref">Trust principles and core protocol invariants</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-what-changes-from-the-conve" class="internal xref">What changes from the conventional stack</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-the-exact-page-to-asset-lif" class="internal xref">The exact page-to-asset lifecycle: fourteen protocol phases</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-the-opening-human-proof-and" class="internal xref">The opening human proof and synchronized twin oscillation</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-session-lifetime-and-route-" class="internal xref">Session lifetime and route transitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-http6-protocol-model-roles-" class="internal xref">HTTP6 protocol model, roles, and records</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-proposed-envelope-fields" class="internal xref">Proposed envelope fields</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-cryptographic-key-schedule" class="internal xref">Cryptographic key schedule</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.3">
+                <p id="section-toc.1-1.9.2.3.1"><a href="#section-9.3" class="auto internal xref">9.3</a>.  <a href="#name-request-and-response-proofs" class="internal xref">Request and response proofs</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.4">
+                <p id="section-toc.1-1.9.2.4.1"><a href="#section-9.4" class="auto internal xref">9.4</a>.  <a href="#name-state-identity-and-routing" class="internal xref">State, identity and routing</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5">
+                <p id="section-toc.1-1.9.2.5.1"><a href="#section-9.5" class="auto internal xref">9.5</a>.  <a href="#name-threat-by-threat-security-c" class="internal xref">Threat-by-threat security contract</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-client-server-apis-headers-" class="internal xref">Client/server APIs, headers, and errors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-the-http6-browser-and-wasix" class="internal xref">The HTTP6 browser and WASIX deployment architecture</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.1">
+                <p id="section-toc.1-1.11.2.1.1"><a href="#section-11.1" class="auto internal xref">11.1</a>.  <a href="#name-stage-one-https-compatible-" class="internal xref">Stage one: HTTPS-compatible HTTP6 gateway</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.2">
+                <p id="section-toc.1-1.11.2.2.1"><a href="#section-11.2" class="auto internal xref">11.2</a>.  <a href="#name-stage-two-extension-managed" class="internal xref">Stage two: extension-managed HTTP6 workspace</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.3">
+                <p id="section-toc.1-1.11.2.3.1"><a href="#section-11.3" class="auto internal xref">11.3</a>.  <a href="#name-stage-three-native-browser-" class="internal xref">Stage three: native browser transport or companion</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-the-wasmer-wasix-service-st" class="internal xref">The Wasmer/WASIX service stack</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-one-url-one-request-one-san" class="internal xref">One URL, one request, one sandboxed execution</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-media-and-large-streaming-f" class="internal xref">Media and large streaming flows</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-suggested-source-modules-an" class="internal xref">Suggested source modules and repository boundaries</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-human-and-automated-authori" class="internal xref">Human and automated authorization families</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
+                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-machine-attributes-and-the-" class="internal xref">Machine attributes and the qualified path</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2">
+                <p id="section-toc.1-1.14.2.2.1"><a href="#section-14.2" class="auto internal xref">14.2</a>.  <a href="#name-recovery-authority-tiers" class="internal xref">Recovery authority tiers</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.3">
+                <p id="section-toc.1-1.14.2.3.1"><a href="#section-14.3" class="auto internal xref">14.3</a>.  <a href="#name-disaster-recovery-invariant" class="internal xref">Disaster recovery invariants</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.4">
+                <p id="section-toc.1-1.14.2.4.1"><a href="#section-14.4" class="auto internal xref">14.4</a>.  <a href="#name-recovery-ui-and-operator-wo" class="internal xref">Recovery UI and operator workflow</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.5">
+                <p id="section-toc.1-1.14.2.5.1"><a href="#section-14.5" class="auto internal xref">14.5</a>.  <a href="#name-illustrative-recovery-polic" class="internal xref">Illustrative Recovery Policy</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-implementation-work-package" class="internal xref">Implementation work packages and direct deployment path</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.1">
+                <p id="section-toc.1-1.15.2.1.1"><a href="#section-15.1" class="auto internal xref">15.1</a>.  <a href="#name-milestones-and-acceptance-c" class="internal xref">Milestones and acceptance conditions</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-operational-security-monito" class="internal xref">Operational security, monitoring, and recovery controls</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-open-engineering-decisions-" class="internal xref">Open engineering decisions to fix in the protocol profile</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#section-18" class="auto internal xref">18</a>. <a href="#name-architectural-conclusion" class="internal xref">Architectural conclusion</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
+            <p id="section-toc.1-1.19.1"><a href="#section-19" class="auto internal xref">19</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
+            <p id="section-toc.1-1.20.1"><a href="#section-20" class="auto internal xref">20</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
+            <p id="section-toc.1-1.21.1"><a href="#section-21" class="auto internal xref">21</a>. <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.22">
+            <p id="section-toc.1-1.22.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-vocabulary" class="internal xref">Vocabulary</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.23">
+            <p id="section-toc.1-1.23.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.24">
+            <p id="section-toc.1-1.24.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="sec-introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">HTTP6 is a project designation for a family of mechanisms that connect human approval, an acting runtime, and a specific operation. The resource verifies the authority for the requested effect before releasing protected data or changing state. An admitted runtime can generate fresh proofs for ongoing work within its approved lifetime and scope.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This individual Informational architecture proposal describes design targets and acceptance gates. The authority-continuity draft specifies the approval, delegation, and resource-commitment model. The W1 wire draft specifies signed application exchanges over existing HTTPS. The experimental HTTP6 Authority header binding (<code>http6-w1-header-00</code>) carries proof in signed HTTP fields, relies on TLS 1.3 for channel protection, and targets HTTP/1.1, HTTP/2, and HTTP/3. Its local reference trial used synthetic keys, two independently implemented wire peers, and a shared resource model on one host. <span>[<a href="#AuthorityContinuity" class="cite xref">AuthorityContinuity</a>]</span>
+        <span>[<a href="#W1Binding" class="cite xref">W1Binding</a>]</span><a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The architecture's encrypted inner envelope is a compatibility design that could also use HTTPS as its outer carrier. Its working designation <code>http6.w1</code> describes that design and the published W1 binding uses the identifier <code>http6-w1-00</code>. W2 is the managed workspace design. N1 proposes a separate native channel and requires an exact suite, codec, wire profile, and independent security assessment. Statements about an admitted twin and encrypted records describe that architecture model and apply to profiles that specify it.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<div id="sec-deployment-profiles">
+<section id="section-1.1">
+        <h3 id="name-deployment-profiles">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-deployment-profiles" class="section-name selfRef">Deployment Profiles</a>
+        </h3>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">HTTP6 deployment</th>
+              <th class="text-left" rowspan="1" colspan="1">Customer/client boundary</th>
+              <th class="text-left" rowspan="1" colspan="1">Server placement</th>
+              <th class="text-left" rowspan="1" colspan="1">Channel security</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <strong>HTTPS compatibility target</strong>
+              </td>
+              <td class="text-left" rowspan="1" colspan="1">Admission web/extension workspace</td>
+              <td class="text-left" rowspan="1" colspan="1">Wasmer Edge HTTPS gateway, WASIX workers</td>
+              <td class="text-left" rowspan="1" colspan="1">Inner HTTP6 proof and encryption; outer HTTPS</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <strong>W2 - managed browser</strong>
+              </td>
+              <td class="text-left" rowspan="1" colspan="1">Extension view with native companion</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP6 gateway + protected host</td>
+              <td class="text-left" rowspan="1" colspan="1">Native process-state protection; selected HTTPS carrier</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <strong>N1 - native HTTP6</strong>
+              </td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP6-aware browser or native client</td>
+              <td class="text-left" rowspan="1" colspan="1">Native HTTP6 listener + WASIX sandbox</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP6 peer handshake, authenticated encrypted records</td>
+            </tr>
+          </tbody>
+        </table>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-the-architectural-question">
+<section id="section-2">
+      <h2 id="name-the-architectural-question">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-the-architectural-question" class="section-name selfRef">The architectural question</a>
+      </h2>
+<p id="section-2-1">When a customer types an address into a browser, modern clients conduct a long series of separable activities: locate the host, establish a transport, negotiate confidentiality, request a resource, receive a response, apply security policy, parse the document, discover additional resources, and repeat. A website login may occur at any point during this process. Identity and permissions subsequently flow through cookies, OAuth access tokens, session records, or signed assertions. The objects that establish permission can be replayed wherever the receiving service accepts possession or inadequate binding as sufficient.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">HTTP6 changes the unit of authorization from <em>possession of an authentication artifact</em> to <em>live participation by a particular approved executor in a particular authenticated exchange</em>. The benefit is particularly clear for requests that change state: an attacker who captures the previous message has acquired a consumed observation, rather than an authority object usable for future API requests. This depends on the receiving service checking the fresh message proof and consumption record at the actual business-effect boundary. <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span><a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">The browser-session goal is equally important. The user should answer the original admission challenge geometry once to launch an admitted runtime. After this human admission, an active and synchronized executor pair can authorize an ongoing sequence of navigation, asset retrieval, and service messages through machine-generated per-record proofs. The person reauthenticates when a policy event terminates that particular runtime generation, such as browser shutdown, circuit termination, a changed network route, a revoked account epoch, or an explicit privileged-action requirement. The resulting model preserves a convenient continuous browsing experience <strong>while attaching authority to each message</strong>, rather than relying on an unexamined time interval during which a stolen cookie is sufficient.<a href="#section-2-3" class="pilcrow">¶</a></p>
+<p id="section-2-4">An installed browser extension may present the first user experience inside a controlled workspace. A native companion can provide transport and process attestation outside JavaScript. A vendor can place a WASIX service behind a compatible web gateway before it deploys HTTP6-native network listeners. The protocol deliberately separates what the browser can currently delegate to extensions, what a native host must implement, and what only a browser-network-stack implementation can make first-class.<a href="#section-2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-names-products-and-technology-layers">
+<section id="section-3">
+      <h2 id="name-names-products-and-technolo">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-names-products-and-technolo" class="section-name selfRef">Names, products, and technology layers</a>
+      </h2>
+<p id="section-3-1">The <strong>Human Admission Client</strong> is the customer-facing application that enrolls a person, displays the geometry challenge, obtains the person's directional response, and explains the requested origin and operation. The <strong>HTTP6 reference architecture</strong> is the cryptographic and operating platform (Proof Authority, Enrollment Service, Minting and Delegation Service, Policy Decision Point, Authoritative State Plane, and Consumption Ledger) that manages circuit families, custody, admission, execution sandboxes, proof checking, authoritative state, and service-to-service communication. <strong>Rosario-Wang</strong> identifies the proposed private-reference and proof construction used by these components. <strong>HTTP6</strong> names the proposed network/web protocol that transports authenticated and encrypted proof-bearing records between admitted client and server executors.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2">The name HTTP6 is a working protocol identifier. It is distinct from IPv6 addressing, HTTP/2, HTTP/3, and the current IETF HTTP-version namespace. Initial experiments can use an enterprise-owned scheme such as <code>http6://</code> only inside an explicitly installed and trusted resolver. The public Internet uses normal schemes until protocol registration and browser support have been designed and accepted. A proof-bearing HTTPS gateway preserves a practical deployment bridge.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">A <strong>circuit binary</strong> is an admitted executable artifact representing a particular proof and authorization capability. A <strong>circuit runtime</strong> is a single executing instance of that artifact, with a measured implementation, local volatile state, a process generation, and, where supported, host-backed identity material. A <strong>twin</strong> is the matching remote executor responsible for one channel's state. The twin relationship is sometimes described as <em>entanglement</em>; in HTTP6 it means cryptographically synchronized state machines, not physical quantum entanglement. Each side has a matching context and independently verified role, while communication advances through directional sequence positions.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-4">A <strong>proof</strong> in the opening ceremony is the person's solution to a fresh admission challenge evaluated by the authorized Proof Authority. A <strong>record proof</strong> is a lightweight, fresh, message-bound cryptographic authenticator generated by an admitted circuit runtime. A request and its response have separate record proofs. A <strong>channel epoch</strong> identifies one established twin pair; a <strong>process generation</strong> identifies one instance of the client process; a <strong>route generation</strong> identifies the normalized network path admitted by policy. Any strict route or process transition creates a new epoch and, for human policy, requires a new human proof.<a href="#section-3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-trust-principles-and-core-protocol-invariants">
+<section id="section-4">
+      <h2 id="name-trust-principles-and-core-p">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-trust-principles-and-core-p" class="section-name selfRef">Trust principles and core protocol invariants</a>
+      </h2>
+<p id="section-4-1">HTTP6 has ten governing invariants. These invariants apply to the full native profile and shape the compatibility profile's application-level checks.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">
+        <strong>Invariance of server identity.</strong> The client authenticates an approved destination and its registered HTTP6 service identity before the user is invited to answer a challenge. Service availability messages are signed or otherwise protected by an enrolled trust anchor. The displayed vendor identity and origin come from that verified context, addressing deceptive cross-origin challenges and replayed advertisements.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">
+        <strong>Invariance of human admission.</strong> The geometry response is consumed for one opening ceremony bound to the exact server, channel proposal, client runtime measurement, request context, and account epoch. The process admitted after success is the same measured runtime that contributed its fresh channel public material during the ceremony. A different runtime instantiates a different channel proposal and requires its own admission.<a href="#section-4-3" class="pilcrow">¶</a></p>
+<p id="section-4-4">
+        <strong>Invariance of twin identity.</strong> Client and server name both enrolled peers, roles, accepted circuit identities, and expected executable measurements. Each side confirms the complete handshake transcript. The server demonstrates its own approved executor status, rather than letting a counterfeit endpoint accept a user response and impersonate the remote twin.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<p id="section-4-5">
+        <strong>Invariance of process lifetime.</strong> A human-authorized runtime is tied to a process generation. A normal shutdown closes the channel. A process crash or lost heartbeat causes the partner to retire the channel when its liveness policy expires. Relaunch creates a new generation. Human policy requires a fresh admission opening proof to create that generation; machine-agent policy can authorize a fresh attested reboot through a distinct rule.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<p id="section-4-6">
+        <strong>Invariance of route generation.</strong> HTTP6's strict human profile binds the observed, verified network route to the channel epoch. Any changed source/destination endpoint, interface identity, gateway identity, or explicitly monitored IPv6 tuple suspends further application effects and starts a new admission ceremony. Network transitions therefore cannot silently carry a valid session to a substitute machine or path. IPv4, IPv6, and MAC addresses are policy attributes; cryptographic machine identity and runtime proof provide the primary origin evidence.<a href="#section-4-6" class="pilcrow">¶</a></p>
+<p id="section-4-7">
+        <strong>Invariance of per-message authority.</strong> Every accepted request and response contains a unique directional position, a canonical payload commitment, a current-channel reference, and a fresh record authenticator. The receiving twin checks the current state before releasing the content to the application. Previous receipts and copied witnesses are consumed history.<a href="#section-4-7" class="pilcrow">¶</a></p>
+<p id="section-4-8">
+        <strong>Invariance of directional confidentiality.</strong> Both twins derive compatible traffic secrets from one authenticated handshake lineage and then derive <strong>separate keys and nonces</strong> for client-to-server and server-to-client operations. They never encrypt two different records with the same key/nonce combination. The user describes a shared entropy pool; the implementable interpretation is a shared secret key schedule with independently mixed local randomness, domain-separated derivation, and authenticated ratcheting. Synchronization uses matching context, rather than repeated raw randomness.<a href="#section-4-8" class="pilcrow">¶</a></p>
+<p id="section-4-9">
+        <strong>Invariance of business-effect consumption.</strong> The server reserves or claims each permitted operation in durable state before executing it. The response's proof is a distinct event bound to the operation result. Ambiguous failures use same-operation reconciliation and preserve previously consumed positions, avoiding a second business effect after a retry.<a href="#section-4-9" class="pilcrow">¶</a></p>
+<p id="section-4-10">
+        <strong>Invariance of sandbox authority.</strong> WASIX/WASM executors receive only declared filesystem, network, clock, randomness, and host-call capabilities. The HTTP6 gateway keeps key custody, raw proof material, and authorization records in designated services. A compiled circuit copied from storage requires the matching admitted runtime, trusted device attributes, fresh state, and relevant human proof before participating in a protected channel.<a href="#section-4-10" class="pilcrow">¶</a></p>
+<p id="section-4-11">
+        <strong>Invariance of protocol identity.</strong> Both peers authenticate the selected HTTP6 profile, algorithms, route policy, and version. An attacker who downgrades a native connection to a weaker mode obtains a failed handshake; compatibility is enabled by an explicit vendor policy rather than by untrusted negotiation.<a href="#section-4-11" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-what-changes-from-the-conventional-stack">
+<section id="section-5">
+      <h2 id="name-what-changes-from-the-conve">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-what-changes-from-the-conve" class="section-name selfRef">What changes from the conventional stack</a>
+      </h2>
+<p id="section-5-1">The existing web stack uses DNS and web discovery, TCP or QUIC, TLS, HTTP request/response framing, browser origin rules, and application authorization. TLS is an essential secure-channel mechanism in today's deployments; JWT is one possible credential encoding at the application layer, while an OIDC ID token has a distinct login purpose. HTTP6's goal is to replace both <em>native-channel security</em> and <em>reusable bearer authority</em> inside a qualified HTTP6 route. This includes peer authentication, encrypted records, integrity and freshness, per-request/response proof, one-use state, and process and route lifecycle rules. A native connection should no longer depend on a JWT expiry window to authorize its next operation.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">A sophisticated existing alternative, OAuth DPoP, already provides proof-of-possession binding for tokens and a unique proof per HTTP request. HTTP6 therefore should be compared against both ordinary bearer-token deployments and sender-constrained deployments. Its proposed additional design dimensions are a human-opened execution generation, admitted circuit twins, explicit process and machine identity, payload-bound bidirectional records, retained one-use state, controlled route mobility, and WASIX sandbox enforcement. A persuasive security analysis treats these as composable protocol obligations with explicit attack tests. <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span><a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">The resulting authorization rule can be written as a predicate:<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">
+        <code>ACCEPT = VerifiedPeer AND AdmittedCircuit AND LiveGeneration AND ApprovedRoute AND FreshSequence AND AuthenticRecord AND PolicyPermits AND StateConsumed</code><a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">A business resource receives the decrypted request only after these checks pass. An HTML renderer receives the document only after the response passes the corresponding reverse-direction checks. The same rule scales from a first page load to an API call and an agent-to-agent exchange.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<span id="name-trust-and-execution-topolog"></span><div id="topology">
+<figure id="figure-1">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-5-6.1">
+<pre>
+Client
+  Human Admission Client and trusted origin UI
+    -&gt; Extension or native transport host
+    -&gt; Local challenge sandbox and device attestation
+    -&gt; Client runtime twin
+
+Service
+  Client twin -&gt; gateway: sealed request and fresh proof
+  Gateway -&gt; client twin: sealed response and fresh proof
+  Gateway -&gt; server twin -&gt; WASIX executor -&gt; resource policy gate
+  Resource policy gate -&gt; application or assets
+
+Trust and state
+  Service registry -&gt; authenticated discovery -&gt; gateway
+  Policy and custody + persistent proof ledger -&gt; server twin
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-trust-and-execution-topolog" class="selfRef">Trust and execution topology</a>
+        </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="sec-the-exact-page-to-asset-lifecycle-fourteen-protocol-phases">
+<section id="section-6">
+      <h2 id="name-the-exact-page-to-asset-lif">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-the-exact-page-to-asset-lif" class="section-name selfRef">The exact page-to-asset lifecycle: fourteen protocol phases</a>
+      </h2>
+<p id="section-6-1">An HTTP6 implementation succeeds only if it can explain every transition between a human entering a URL and a browser displaying a verified page. The protocol is organized as a series of independently testable phases. A client can retain a long-running admitted executor while it requests multiple resources from one service twin; authorized cross-origin requests create distinct paired channels. On a new human profile, an accepted first human proof establishes the lifetime of the client process. Subsequent assets, links, and application messages obtain individual record proofs through the active oscillation rather than asking the human to solve geometry for every image.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">
+        <strong>Phase 0: local readiness.</strong> The Human Admission Client loads the locally packaged, signature-verified client runtime. It establishes a process-generation ID, a protected memory compartment, and the device identity policy for this host. It reads trusted HTTP6 discovery roots and permitted site policies. A process launched under ordinary browser JavaScript has the assurance offered by that runtime; the higher-grade profile delegates channel state to an attested native component or suitable protected execution environment.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">
+        <strong>Phase 1: URL interpretation.</strong> The customer enters an HTTP6 resource name in the trusted HTTP6 workspace. The resolver parses its scheme, canonical authority, port, resource path, and requested operation. It rejects ambiguous encodings and checks local policy. In an ordinary Chrome installation, the address is entered in an extension-owned page or an approved native handler; an arbitrary third-party website does not thereby gain the ability to instantiate an HTTP6 peer.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">
+        <strong>Phase 2: authenticated service discovery.</strong> The client resolves a registered HTTP6 service descriptor using a pinned registry entry, verified DNS-backed service record plus independent trust, or a configured enterprise catalog. An IP address and DNS response are routing information. The descriptor binds an enrolled service identity, key or attestation trust root, supported protocol versions, policy, approved WASIX service release, discovery expiry, and supported transport profiles. The client verifies the descriptor before presenting the named service to a human.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-5">
+        <strong>Phase 3: availability and server proof.</strong> The server returns a fresh <code>SERVER_HELLO</code> associated with a signed or attested service identity. It contributes a fresh ephemeral public key, a nonce, an executable measurement, the accepted route rule, and its challenge of the client's proposed generation. This is the server's one-shot availability proof. The client verifies it against the discovered server identity; a copied advertisement from a different service or an unrelated process fails the expected transcript binding.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-6">
+        <strong>Phase 4: client circuit proposal.</strong> The client starts a new measured circuit process, creates an ephemeral secret and public value, and commits to the requested origin, intended account, client process generation, proposed route, and server hello. A TEE-backed profile attaches current device and runtime attestation. The two sides compute a canonical handshake transcript hash from both identities, offers, challenges, and agreement values. This transcript is the security context of the upcoming human proof.<a href="#section-6-6" class="pilcrow">¶</a></p>
+<p id="section-6-7">
+        <strong>Phase 5: human challenge projection.</strong> The server chooses the admitted Enrollment Service record and generates the fresh challenge for the registered circuit. The locally running circuit projects the current geometry in a trusted Admission Presenter screen. The person sees the verified server identity, scope of requested access, and current geometry; the private knowledge and mapping are used locally to form the response. The client sends a protected, transcript-bound response envelope through the participating process.<a href="#section-6-7" class="pilcrow">¶</a></p>
+<p id="section-6-8">
+        <strong>Phase 6: admission decision and one-shot consumption.</strong> The Proof Authority checks enrollment, registered circuit, selected grade, origin, current account epoch, challenger identity, and proof response. It claims the challenge before execution and commits an accepted or rejected result in durable state. Human admission belongs to the exact client process generation and server twin committed in phases 3 and 4. A previously recorded geometry solution cannot be used to admit a different process or server context under these validation rules.<a href="#section-6-8" class="pilcrow">¶</a></p>
+<p id="section-6-9">
+        <strong>Phase 7: protected channel key schedule.</strong> The client and server mix authenticated ephemeral key agreement, fresh nonces, and the complete handshake transcript into a domain-separated key schedule. Both derive compatible traffic secrets for their roles and an independent exporter for record-proof generation. The proof establishes authorization; cryptographic key establishment supplies channel confidentiality. Either side confirms the same transcript with a keyed <code>FINISHED</code> record before application data is accepted. The server records a unique channel epoch and a policy-governed peer route generation.<a href="#section-6-9" class="pilcrow">¶</a></p>
+<p id="section-6-10">
+        <strong>Phase 8: first resource request.</strong> The browser asks for the original document (<code>GET /</code>). The active client circuit creates one <code>REQUEST</code> record, carrying the declared method, normalized route and resource ID, content preferences, operation ID, message sequence, predecessor commitment, and payload digest. It encrypts and authenticates the record, then supplies the HTTP6 proof bound to those exact bytes. The server twin verifies and consumes the message position and calls its policy enforcement point.<a href="#section-6-10" class="pilcrow">¶</a></p>
+<p id="section-6-11">
+        <strong>Phase 9: sandboxed service execution.</strong> After validation, the HTTP6 gateway invokes an admitted WASIX/WASM service with restricted capability handles. A web handler returns HTML or a manifest; an API handler performs the requested operation. Stateful effects use a durable claim and idempotency register. The application keeps its own data authorizations, and the sandbox obtains only the network and filesystem capabilities required to produce the response.<a href="#section-6-11" class="pilcrow">¶</a></p>
+<p id="section-6-12">
+        <strong>Phase 10: server proof and encrypted response.</strong> The service twin creates a distinct <code>RESPONSE</code> record. It binds the original request ID, response status, declared MIME type, content digest, sequence position, and the appropriate integrity metadata. The server encrypts the payload with a response-direction key derived from the shared channel lineage, attaches a fresh response proof, and commits its outbound state. The client verifies this distinct record before exposing bytes to its renderer.<a href="#section-6-12" class="pilcrow">¶</a></p>
+<p id="section-6-13">
+        <strong>Phase 11: page construction and asset discovery.</strong> The trusted renderer parses an admitted content type and applies the HTTP6 origin and content policy. HTML refers to CSS, fonts, media, scripts, or image objects. Each fetch is represented as its own <code>GET</code>, or as a stream of individually authenticated asset chunks. A content manifest can bind a tree of resource hashes for faster integrity checking, while every transmitted proof still advances the appropriate channel state. External origins require their own authenticated service identities and allowed channels.<a href="#section-6-13" class="pilcrow">¶</a></p>
+<p id="section-6-14">
+        <strong>Phase 12: link navigation or application event.</strong> When the person clicks a link, submits a form, or requests an API operation, the client derives an operation from the actual activated element and current document context. It canonicalizes the destination and payload, checks permission to follow that link, and advances a fresh proof on the relevant twin channel. Cross-custodian links open a separate paired channel, subject to new human approval only where the local delegation and site policy require it.<a href="#section-6-14" class="pilcrow">¶</a></p>
+<p id="section-6-15">
+        <strong>Phase 13: heartbeat, synchronization, and shutdown.</strong> Idle channels exchange bounded <code>HEARTBEAT</code> or <code>ACK</code> records, each with a unique proof, sequence, and liveness commitment. On normal exit both twins close the epoch. On missed heartbeat the server freezes new business effects until the peer completes the configured continuity policy. A changed IP, IPv6 address, network route, process, or sandbox identity in a strict human profile starts a new admission generation; recovery is a fresh handshake, never an old ticket silently carried to the new path.<a href="#section-6-15" class="pilcrow">¶</a></p>
+<span id="name-connection-and-resource-lif"></span><div id="lifecycle">
+<figure id="figure-2">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-6-16.1">
+<pre>
+Navigate -&gt; resolve service -&gt; authenticate server and runtime
+  -&gt; present trusted origin and consume human admission proof
+  -&gt; admit both runtime generations and confirm transcript keys
+  -&gt; verify and consume request -&gt; authorize WASIX operation
+  -&gt; verify response -&gt; render and fetch verified assets
+  -&gt; verify the next authorized navigation or heartbeat
+  -&gt; close or retire on lost liveness, route change, or policy
+  -&gt; begin a new ceremony at authenticated discovery when required
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-connection-and-resource-lif" class="selfRef">Connection and resource lifecycle</a>
+        </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="sec-the-opening-human-proof-and-synchronized-twin-oscillation">
+<section id="section-7">
+      <h2 id="name-the-opening-human-proof-and">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-the-opening-human-proof-and" class="section-name selfRef">The opening human proof and synchronized twin oscillation</a>
+      </h2>
+<p id="section-7-1">The initial admission ceremony is a <strong>root admission</strong>, whereas subsequent request and response proofs are <strong>runtime-generated continuations</strong>. This difference makes the protocol convenient for browsing. The user establishes who may operate the local circuit and what server may pair with it; the active circuit then generates per-message cryptographic evidence as the paired state machine advances. A human need not individually answer each image or every kilobyte of a streamed video; the policy may nevertheless demand a new interactive proof for a payment, credential export, administrative change, or other high-impact action.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">Oscillation is a two-party state transition. Suppose the live client is at <code>(epoch e, C2S sequence 41)</code> and the server is at <code>(epoch e, S2C sequence 17)</code>. A client request advances only the client-to-server direction, consumes its position, and records the request commitment. The server's response advances the server-to-client direction and explicitly refers to the request. Both maintain an authenticated predecessor chain. Simultaneous messages use distinct directional chains with bounded in-flight windows; serializing the entire system across all channels is unnecessary. Record-delivery acknowledgement commits remote observation, while application-result acknowledgement confirms the business effect. These are different events.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<p id="section-7-3">The term <em>shared entropy pool</em> is formalized as an <strong>authenticated common secret lineage</strong>. Entropy originates at both participating peers during handshake and, where specified, during rekey. Each peer has the information needed to derive the same sequence of per-direction traffic keys and proof material. The peers never simply transmit a static pool of secret random bytes and repeatedly encrypt under identical nonce/key values. This approach yields synchronized cryptographic state while maintaining distinct record secrets. A server twin can operate inside a bounded WASIX sandbox while a dedicated custody/attestation service supplies its authorized key schedule and message operations.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">An on-path adversary can relay bytes, so the human geometry challenge alone does not authenticate the remote origin. HTTP6 couples that human admission with independently authenticated server identity, a transcript-bound ephemeral exchange, client process identity, role-specific proofs, and final key confirmation. A transparent relay then delivers traffic to the legitimate endpoints without gaining the key material or creating a second admitted runtime; a counterfeit endpoint fails peer and transcript confirmation. A compromised authorized endpoint requires separate endpoint-hardening and resource-policy controls. These distinctions keep the anti-interception design aligned with its actual trust mechanisms.<a href="#section-7-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-session-lifetime-and-route-transitions">
+<section id="section-8">
+      <h2 id="name-session-lifetime-and-route-">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-session-lifetime-and-route-" class="section-name selfRef">Session lifetime and route transitions</a>
+      </h2>
+<p id="section-8-1">HTTP6 treats the process generation as a live security principal. A service can mark an HTTP6 channel <code>ACTIVE</code>, <code>SUSPECT</code>, <code>DRAINING</code>, <code>CLOSED</code>, or <code>REVOKED</code>. The client and server separately maintain a last-accepted proof, generation identifier, and liveness deadline. User-visible status reflects these states. The initial admission may open several destination-specific twins, each with its own channel epoch, while a parent policy records their common human origin.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">The strict mobility policy serves applications that prefer security over seamless network switching. If the observed network tuple or required egress path changes, new protected operations pause; the runtime may inform the customer and close the previous epoch. Returning to the service from a different Wi-Fi network or a new IPv6 prefix therefore triggers a fresh human ceremony. A mobile profile can instead permit reattachment only through a separate attested rebind proof and policy; this version of the specification selects <strong>strict re-admission for human browser sessions</strong>. Neither source IP nor MAC alone proves the physical machine's identity; an encrypted and attested runtime supplies the primary continuity check.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3">On the server, a reboot or worker replacement also changes generation identity. A previous process cannot reappear merely by replaying a persistent record. A trusted server fleet can create a new twin through authenticated deployment policy. In the ordinary human-authored profile, an unexpected client restart requires a fresh admission proof. For an autonomous service, the restart decision can be delegated to attested machine policy or explicitly routed to an operator.<a href="#section-8-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-http6-protocol-model-roles-and-records">
+<section id="section-9">
+      <h2 id="name-http6-protocol-model-roles-">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-http6-protocol-model-roles-" class="section-name selfRef">HTTP6 protocol model, roles, and records</a>
+      </h2>
+<p id="section-9-1">This architecture uses the working identifiers <code>http6.w1</code> for the proposed inner-envelope compatibility transport and <code>http6.n1</code> for the native channel. The standardized HTTP carrier uses its own version identifiers, and the companion W1 application binding uses <code>http6-w1-00</code>. The names are project-defined version strings. They are not registered Internet standards. A wire implementation requires a published binary codec, test vectors, and deterministic serialization. The initial source model below is therefore an implementation contract rather than a claim of an existing interoperable endpoint.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">There are seven protocol roles. The <strong>Admission Presenter</strong> displays the verified requesting service and the local challenge. The <strong>Client Circuit Executor</strong> is the measured, process-bound runtime. The <strong>Service Discovery Authority</strong> vouches for destination descriptors. The <strong>Server Circuit Twin</strong> participates in the handshake and record exchange. The <strong>Proof Authority</strong> evaluates initial human admission, registered agents, and retained current state. The <strong>WASIX Application Sandbox</strong> executes admitted web/API handlers through bounded host capabilities. The <strong>Policy Enforcement Point</strong> gates external data and business effects before the application receives a request. A single host may combine several roles under different credentials; the security contract names their independent decisions.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">A channel begins in <code>NEW</code>, moves through <code>DISCOVERED</code>, <code>SERVER_ATTESTED</code>, <code>CLIENT_PROPOSED</code>, <code>HUMAN_PENDING</code>, <code>ADMITTED</code>, <code>KEY_CONFIRMED</code>, and <code>ACTIVE</code>. A failure moves it to <code>REJECTED</code> or <code>HELD</code>. A replay or retired epoch moves it to <code>REVOKED</code>. These states are durable enough that a process crash cannot turn a previously consumed challenge into a fresh one. A server operation has its own substate: <code>RESERVED</code>, <code>CLAIMED</code>, <code>VERIFIED</code>, <code>DISPATCHED</code>, <code>COMPLETED</code>, or <code>UNCERTAIN</code> with terminal failure categories. A server cannot infer a completed business effect solely from an authenticated transport ACK.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<div id="sec-proposed-envelope-fields">
+<section id="section-9.1">
+        <h3 id="name-proposed-envelope-fields">
+<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-proposed-envelope-fields" class="section-name selfRef">Proposed envelope fields</a>
+        </h3>
+<p id="section-9.1-1">Every protected application record carries one immutable, canonical header and one cryptographic body. The prototype schema uses deterministic CBOR or another strictly specified binary encoding; JSON below is for readability. The sender includes an explicit record class (<code>REQUEST</code>, <code>RESPONSE</code>, <code>ASSET_CHUNK</code>, <code>HEARTBEAT</code>, <code>ACK</code>, <code>CLOSE</code>, or <code>REKEY</code>), a protocol version, channel and epoch identifiers, peer role, direction, sender process generation, normalized route ID, sequence, predecessor digest, operation ID, optional referenced request, policy epoch, content type, expiry/hold rules, and a digest of its canonical payload. The protected body consists of the authenticated ciphertext, AEAD nonce or derived nonce reference, and a fresh proof authenticator.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-9.1-2">
+<pre>
+{
+  "protocol": "http6.n1",
+  "kind": "REQUEST",
+  "channel_id": "opaque-channel-id",
+  "epoch": 8,
+  "direction": "client_to_server",
+  "sender_generation": "opaque-runtime-generation",
+  "sequence": 42,
+  "previous_commitment": "hash-of-prior-directional-record",
+  "operation_id": "unique-operation-id",
+  "route_id": "admitted-route-identifier",
+  "method": "GET",
+  "resource": "/documents/report",
+  "payload_digest": "hash-of-canonical-plaintext",
+  "policy_epoch": 3,
+  "ciphertext": "AEAD-protected bytes",
+  "record_proof": "fresh-directional-authenticator"
+}
+</pre><a href="#section-9.1-2" class="pilcrow">¶</a>
+</div>
+<p id="section-9.1-3">A parser rejects duplicate fields, unknown critical extensions, out-of-range lengths, reinterpreted Unicode, ambiguous path separators, and noncanonical encodings. Protected content remains opaque to intermediaries, subject to deliberate public routing metadata. Compression, streaming, and partial reads have versioned definitions; compressing secret-dependent content alongside attacker-controlled content can create an information side channel and therefore requires its own reviewed profile.<a href="#section-9.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-cryptographic-key-schedule">
+<section id="section-9.2">
+        <h3 id="name-cryptographic-key-schedule">
+<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-cryptographic-key-schedule" class="section-name selfRef">Cryptographic key schedule</a>
+        </h3>
+<p id="section-9.2-1">Initial authenticated key establishment derives a transcript secret from the approved ephemeral agreement. The service identity is independently authenticated and the client's attested ephemeral key is bound to the same transcript. A possible conventional composition uses a well-reviewed KEM/ECDH construction, HKDF, an approved AEAD cipher, and a separate MAC construction. HPKE (RFC 9180) and TLS 1.3 (RFC 9846) provide relevant engineering models for key establishment and authenticated channels; HTTP6's native use requires a separate exact composition rather than assuming these standards supply an HTTP6 wire format. <span>[<a href="#RFC9180" class="cite xref">RFC9180</a>]</span>
+          <span>[<a href="#RFC9846" class="cite xref">RFC9846</a>]</span><a href="#section-9.2-1" class="pilcrow">¶</a></p>
+<p id="section-9.2-2">The shared lineage can be modeled as <code>Kroot = KDF(ephemeral_secret, transcript_hash, fresh_context, enrolled_identity_binding)</code>. Separate labels derive <code>Kc2s_encrypt</code>, <code>Ks2c_encrypt</code>, <code>Kc2s_proof</code>, <code>Ks2c_proof</code>, and distinct rekey materials. Each record uses a unique <code>(epoch, direction, sequence)</code> derivation; the resulting AEAD nonce remains unique for every invocation of the selected cipher. The per-record proof authenticates the canonical header, ciphertext digest, operation commitment, previous accepted record, and live runtime generation. A proof accepted at position 42 is different from position 43, even for repeated plaintext, and a server proof cannot substitute for a client proof because its direction-specific keys differ.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.2-3">The <strong>entropy pool</strong> is defined as coordinated, cryptographically derived state, rather than two processors reading identical exported random bytes. The clients' fresh contributions are mixed into the handshake and the derived secret schedule. Regular rekey uses the authenticated prior ratchet and a fresh contribution according to a specified hybrid derivation. The KDF can be deterministic because its secret inputs have sufficient independent entropy; proof codes, a human-entered secret string, a timestamp, and a public challenge are excluded as the sole inputs to encryption strength. Historical keys are erased from active memory according to the forward-secrecy and retention policy.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
+<p id="section-9.2-4">A design asserting unconditional or information-theoretic transcript privacy must separately prove that the exact observable record-including headers, sizes, timing, failures, and rekeys-satisfies its stated distribution assumptions. The implementation here uses concrete authenticated cryptography for channel protection and retains the private-reference construction for human admission. This makes protocol roles precise without conflating a transcript theorem with all properties of a deployed web transport.<a href="#section-9.2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-request-and-response-proofs">
+<section id="section-9.3">
+        <h3 id="name-request-and-response-proofs">
+<a href="#section-9.3" class="section-number selfRef">9.3. </a><a href="#name-request-and-response-proofs" class="section-name selfRef">Request and response proofs</a>
+        </h3>
+<p id="section-9.3-1">For a client request, the policy engine authorizes the tuple <code>(owner, service, runtime, route, method, resource, canonical-payload-digest, sequence, epoch)</code>. The server verifies both ciphertext integrity and the proof-circuit record authenticator under the named current state before invoking a handler. For a server response, the client verifies <code>(channel, referenced_request, server_generation, response_code, response-digest, sequence, epoch)</code>. This creates symmetric authenticated participation: every direction proves that its sending twin controls the state of that direction.<a href="#section-9.3-1" class="pilcrow">¶</a></p>
+<p id="section-9.3-2">For large media, a stream has a named parent operation and a bounded stream policy. Every chunk carries its own authenticator and sequence; video frames may map to multiple protected chunks, and a conference may have one committed track manifest plus per-packet protection. The cryptographic record proof can be a short MAC tag because the strong human proof authorized the parent executor, while the continuously advancing key schedule now proves active machine participation. The design does not require replaying the full human geometry per frame. Bandwidth and CPU budgets determine the selected record size and whether selected packets are encrypted individually or grouped into authenticated segments.<a href="#section-9.3-2" class="pilcrow">¶</a></p>
+<p id="section-9.3-3">An API with write effects adds a persistent operation-consumption register. If a response is lost after a payment succeeds, the client queries the status of the <strong>same</strong> operation through a fresh authenticated record. The server returns the previously committed result and prevents a duplicate charge. This is the distinction between at-most-once proof acceptance and exactly-once business effect: the latter is achieved through idempotency and application reconciliation, not solely through a cryptographic MAC.<a href="#section-9.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-state-identity-and-routing">
+<section id="section-9.4">
+        <h3 id="name-state-identity-and-routing">
+<a href="#section-9.4" class="section-number selfRef">9.4. </a><a href="#name-state-identity-and-routing" class="section-name selfRef">State, identity and routing</a>
+        </h3>
+<p id="section-9.4-1">An HTTP6 route descriptor defines the authenticated destination service, protocol version, port and network transport, canonical origin, allowed path templates, approved destination identities, permitted IP/subnet policy, and the runtime's machine identity constraints. Remote machine identification uses attestation or hardware-backed keys. A MAC address ordinarily resides at a local link layer and is absent from routable Internet packets; it is a useful enrollment policy attribute when a trusted local agent reports it, rather than a remote cryptographic identity. An IPv6 address may identify the observed connection and can be used as a strict mobility condition, while cryptographic service identity remains the protection against masquerading.<a href="#section-9.4-1" class="pilcrow">¶</a></p>
+<p id="section-9.4-2">A strict route change triggers <code>HOLD_ROUTE</code>, closes the previous channel after verifying the live peer state, and issues a new handshake and admission as required. For user-facing sessions, the selected policy mandates human reentry on process or network transition. For machines, an attested restart policy can authorize a new channel epoch after the service confirms the registered hardware, application measurement, and approved route. Neither policy reuses a previously recorded proof position.<a href="#section-9.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-threat-by-threat-security-contract">
+<section id="section-9.5">
+        <h3 id="name-threat-by-threat-security-c">
+<a href="#section-9.5" class="section-number selfRef">9.5. </a><a href="#name-threat-by-threat-security-c" class="section-name selfRef">Threat-by-threat security contract</a>
+        </h3>
+<p id="section-9.5-1">
+          <strong>Packet interception:</strong> The intercepted record contains a spent sequence position and encrypted content. A different sender lacks the matching session secrets and runtime identity; the resource checks current consumption before processing.<a href="#section-9.5-1" class="pilcrow">¶</a></p>
+<p id="section-9.5-2">
+          <strong>Executable/circuit theft:</strong> A copied WASM binary is only an artifact. Protected opening uses the machine and process admission record, current circuit epoch, custody policy and fresh proof context. Copying the program to another host produces a different runtime generation whose attempt to participate is rejected by the paired service.<a href="#section-9.5-2" class="pilcrow">¶</a></p>
+<p id="section-9.5-3">
+          <strong>Live man-in-the-middle:</strong> A relay may forward ciphertext, but channel identity, transcript confirmation, and authenticated ephemeral establishment prevent it from silently creating an independent authenticated twin. In-band phishing and a compromised legitimate endpoint remain addressed by verified destination presentation, endpoint isolation, and operation-specific approval policy.<a href="#section-9.5-3" class="pilcrow">¶</a></p>
+<p id="section-9.5-4">
+          <strong>API key theft:</strong> A legacy API key may initially remain behind a proof-gated capsule. The eventual native HTTP6 service authorizes operations through the current record proof and local policy, removing the need for a reusable bearer key at that selected resource.<a href="#section-9.5-4" class="pilcrow">¶</a></p>
+<p id="section-9.5-5">
+          <strong>Service impersonation:</strong> The server's identity and attested binary are verified before the person responds. An unauthenticated availability answer cannot select the policy or redirect the proof to a counterfeit recipient.<a href="#section-9.5-5" class="pilcrow">¶</a></p>
+<p id="section-9.5-6">
+          <strong>Reboots, lost networks, and stale backup:</strong> A retired generation and consumed nonces stay recorded in independent retained state. New process and route generations enter an admission flow, even when the same computer returns to the network. Operators can reinstate an approved fleet through the disaster recovery root procedure defined below.<a href="#section-9.5-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-clientserver-apis-headers-and-errors">
+<section id="section-10">
+      <h2 id="name-client-server-apis-headers-">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-client-server-apis-headers-" class="section-name selfRef">Client/server APIs, headers, and errors</a>
+      </h2>
+<p id="section-10-1">In the compatible transport profile, the outer HTTPS endpoint accepts a protocol-versioned opaque envelope, such as <code>POST /http6/v1/records</code> or a bidirectional WebSocket where supported. These are <strong>proposed interface examples</strong>, with exact names fixed by the implementing service and published SDK. The outer request performs no application action by itself; its protected HTTP6 payload is parsed and authorized by the twin service. Ordinary HTTP status codes can communicate transport failure while the inner HTTP6 response carries the business result and proof.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">In the native profile, <code>http6://service.example/path</code> selects an HTTP6-native client/transport. A future custom browser could handle the scheme and its native secure channel directly. An installed companion can register a local scheme handler and render through a dedicated browser workspace, subject to the platform's scheme registration and security model. The scheme shown here is a local design example. The encrypted record framing is transport-agnostic at the application layer: reliable byte stream, QUIC-like datagrams, or a constrained message bus may carry its envelopes after the security handshake is established.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-3">Recommended error families are <code>PEER_UNTRUSTED</code>, <code>ATTESTATION_FAILED</code>, <code>HUMAN_PROOF_REQUIRED</code>, <code>RUNTIME_GENERATION_CHANGED</code>, <code>ROUTE_CHANGED</code>, <code>EPOCH_RETIRED</code>, <code>SEQUENCE_CONSUMED</code>, <code>AUTH_TAG_INVALID</code>, <code>POLICY_DENIED</code>, <code>STATE_UNAVAILABLE</code>, <code>REKEY_REQUIRED</code>, and <code>OPERATION_UNCERTAIN</code>. Errors are authenticated and minimized so a remote unauthenticated caller cannot probe private enrollment data. Structured audit events record the allowed state transition while raw proof responses and custody keys remain within their designated execution service.<a href="#section-10-3" class="pilcrow">¶</a></p>
+<span id="name-directional-request-and-res"></span><div id="record-exchange">
+<figure id="figure-3">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-10-4.1">
+<pre>
+Canonical request
+  -&gt; bind channel, process, route, operation, and sequence
+  -&gt; derive directional key and record nonce
+  -&gt; encrypt payload and authenticate the record
+  -&gt; verify and decrypt at receiver
+  -&gt; claim one-use position and enforce resource policy
+  -&gt; commit effect or reconcile the original operation
+  -&gt; encrypt distinct authenticated response
+  -&gt; verify response against the request before release
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-directional-request-and-res" class="selfRef">Directional request and response records</a>
+        </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="sec-the-http6-browser-and-wasix-deployment-architecture">
+<section id="section-11">
+      <h2 id="name-the-http6-browser-and-wasix">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-the-http6-browser-and-wasix" class="section-name selfRef">The HTTP6 browser and WASIX deployment architecture</a>
+      </h2>
+<p id="section-11-1">HTTP6 needs a path from a human's normal browsing habits to a controlled execution environment. Its client strategy has three stages, each with a sharply defined capability boundary. The same protected message format and proof rules operate across the stages, so an early vendor can build an HTTP6 service without waiting for the entire public browser ecosystem to implement a new transport. The user-facing Human Admission Client retains the visible identity and proof experience; the server side of the HTTP6 reference architecture hosts the cryptographic channel, the Policy Decision Point, the sandbox, the Minting and Delegation Service, and the Consumption Ledger.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<div id="sec-stage-one-https-compatible-http6-gateway">
+<section id="section-11.1">
+        <h3 id="name-stage-one-https-compatible-">
+<a href="#section-11.1" class="section-number selfRef">11.1. </a><a href="#name-stage-one-https-compatible-" class="section-name selfRef">Stage one: HTTPS-compatible HTTP6 gateway</a>
+        </h3>
+<p id="section-11.1-1">The first service deployment is the most attainable: an existing website or API operator deploys a new Wasmer-hosted HTTP6 gateway that uses a standard HTTPS listener. The browser opens the admission workspace using HTTPS, locally packages its circuit runtime, completes the accepted admission ceremony, then sends and receives encrypted HTTP6 frames to the gateway. Every inner request and response contains a fresh record proof. The outer TLS endpoint remains the compatibility transport for existing browsers and Wasmer Edge. The site can migrate high-value APIs to the proof-enforcing gateway before adopting a native HTTP6 transport.<a href="#section-11.1-1" class="pilcrow">¶</a></p>
+<p id="section-11.1-2">The gateway handles discovery, protocol negotiation, rate limits, request-envelope validation, and routing to protected execution. The paired server twin runs under a selected WASIX/WASM runtime with bounded capabilities, and the proof authority/ledger sits in separately authenticated services. The vendor may keep existing content and database backends behind that gateway. Its only application-facing change is to expose a well-defined resource adapter that consumes a verified HTTP6 operation context.<a href="#section-11.1-2" class="pilcrow">¶</a></p>
+<p id="section-11.1-3">The gateway must verify the inner proof before accessing a vendor backend. A request body copied from an earlier HTTPS exchange, even if byte-identical, is bound to a spent HTTP6 sequence and cannot trigger another effect. Existing login sessions can coexist during migration; the protected route enforces proof-first authorization regardless of a cookie's presence.<a href="#section-11.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-stage-two-extension-managed-http6-workspace">
+<section id="section-11.2">
+        <h3 id="name-stage-two-extension-managed">
+<a href="#section-11.2" class="section-number selfRef">11.2. </a><a href="#name-stage-two-extension-managed" class="section-name selfRef">Stage two: extension-managed HTTP6 workspace</a>
+        </h3>
+<p id="section-11.2-1">A Chrome extension can create an HTTP6 <strong>workspace page</strong> with the Human Admission Client visual identity and managed navigation controls. The user enters an HTTP6 resource address into the workspace. The extension mediates all navigation and resource fetching for that workspace through its controlled channel implementation. A remote HTML document can be displayed using a restricted renderer, a sandboxed view, or a trusted component model. URLs within the controlled view are parsed and rewritten into new HTTP6 records rather than becoming unrestricted network accesses from remote page scripts. <span>[<a href="#ChromeDNR" class="cite xref">ChromeDNR</a>]</span><a href="#section-11.2-1" class="pilcrow">¶</a></p>
+<p id="section-11.2-2">The extension's declared network-request API can block, redirect, or modify certain request and response headers. Its rules alone do not amount to replacement of the browser's TLS stack, nor do they provide complete control of arbitrary browser-fetched content. Chrome's <code>declarativeNetRequest</code> applies at specific browser network lifecycle stages; sensitive request bodies, response bodies, and cross-origin page execution need other controlled components. A production extension therefore uses an explicitly trusted HTTP6 view, a packaged runtime, and optionally a native companion for its proof state and transport. A content script running in a merchant page is an untrusted input surface, with a validated bridge to the extension service worker and protected host.<a href="#section-11.2-2" class="pilcrow">¶</a></p>
+<p id="section-11.2-3">A packaged extension must obey applicable installation and code-loading policies. Manifest V3 disallows running remotely hosted executable JavaScript and WASM in the extension's own execution contexts. Remote website content is treated as data or rendered in a separately specified, properly isolated origin; downloaded executable circuit material follows its permitted distribution profile. The architecture can support managed enterprise builds where selected capabilities require separate permissions, release governance, or a native component. Every renderer and compiled artifact has a signed release identity. <span>[<a href="#ChromeRemoteCode" class="cite xref">ChromeRemoteCode</a>]</span><a href="#section-11.2-3" class="pilcrow">¶</a></p>
+<p id="section-11.2-4">The extension's image, font, stylesheet, media, and document requests are all issued by the HTTP6 client and checked under the active twin. A user click is captured as an application action, not reinterpreted from arbitrary cross-origin script. An <code>http6://</code> link remains within the HTTP6 workspace unless the user explicitly selects an external web destination, in which case the appropriate normal browser security and origin rules apply.<a href="#section-11.2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-stage-three-native-browser-transport-or-companion">
+<section id="section-11.3">
+        <h3 id="name-stage-three-native-browser-">
+<a href="#section-11.3" class="section-number selfRef">11.3. </a><a href="#name-stage-three-native-browser-" class="section-name selfRef">Stage three: native browser transport or companion</a>
+        </h3>
+<p id="section-11.3-1">A first-class native HTTP6 client opens its own network transport to an HTTP6-aware service, performs the enrolled handshake, and renders the verified response. It may be a custom browser, a managed browser fork, a native operating-system helper with an approved browser integration, or a dedicated desktop application. A Chrome extension can communicate with a registered native host through native messaging, subject to explicit manifest permission and allowed extension identity. Such a host can handle protected process state and transport without asking ordinary JavaScript to become a general-purpose network stack. <span>[<a href="#ChromeMessaging" class="cite xref">ChromeMessaging</a>]</span><a href="#section-11.3-1" class="pilcrow">¶</a></p>
+<p id="section-11.3-2">A qualified native channel would supply the following security functions for its own connection: authenticated peers, encryption, integrity, replay protection, secure key update, downgrade resistance, and error handling. Each request and response additionally carries the HTTP6 per-message proof and business authorization. A reverse proxy can simultaneously serve normal HTTPS and native HTTP6 to different client populations. Public web links, third-party APIs, package downloads, and provider integrations retain their defined transports until they adopt the new endpoint.<a href="#section-11.3-2" class="pilcrow">¶</a></p>
+<p id="section-11.3-3">An operating-system network interceptor that silently rewrites arbitrary browser traffic would introduce origin confusion, protocol compatibility problems, and a large trusted code base. The preferred initial implementation is a transparent user-selected workspace with explicit enrollment, origin displays, and clear navigation semantics. A fully native browser can later give HTTP6 the same first-class URL handling that ordinary HTTP and HTTPS enjoy.<a href="#section-11.3-3" class="pilcrow">¶</a></p>
+<span id="name-https-and-native-deployment"></span><div id="deployment">
+<figure id="figure-4">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-11.3-4.1">
+<pre>
+Browser -&gt; managed extension -&gt; HTTPS-compatible gateway --+
+                                                            |
+HTTP6 client -&gt; native transport -&gt; native ingress ----------+
+                                                            |
+                                                            v
+                        WASIX handler -&gt; vendor API or assets
+                              ^
+                              |
+                    External authority and durable ledger
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-https-and-native-deployment" class="selfRef">HTTPS and native deployment paths</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-the-wasmerwasix-service-stack">
+<section id="section-12">
+      <h2 id="name-the-wasmer-wasix-service-st">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-the-wasmer-wasix-service-st" class="section-name selfRef">The Wasmer/WASIX service stack</a>
+      </h2>
+<p id="section-12-1">The HTTP6 server is a small <strong>protocol-facing service</strong>, paired with a stateful <strong>proof and authorization plane</strong>. An organization deploys its HTTP6-capable endpoint, registers its identity and policy, and supplies handlers that accept approved operations. The original web stack can remain behind this layer. On Wasmer Edge, an ordinary app package supplies an HTTP server through Wasmer's deployment model. Its instances are ephemeral and may be replaced, so channel state, consumed proof positions, account epochs, business idempotency, and recovery journals must be externalized into appropriately durable storage. A process restart must be visible as a new server-generation or controlled backend reconnection, rather than quietly reusing a lost in-memory proof chain.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<p id="section-12-2">The service package has six primary components. The <strong>Transport Gateway</strong> accepts compatible HTTPS envelopes and, in a separately qualified installation, native HTTP6 records. The <strong>Discovery Registrar</strong> signs or references admitted service identity, route profiles, and currently approved release identities. The <strong>Server Circuit Twin Runtime</strong> runs only admitted binaries and emits/consumes channel proofs. The <strong>Policy Engine</strong> checks account, machine, route, operation, and customer entitlements. The <strong>Custody and Attestation Adapter</strong> accesses protected recipient material, validates machine evidence, and supplies allowed cryptographic operations. The <strong>State and Reconciliation Store</strong> commits sequence positions, human admission, fleet epochs, workflow results, and disaster-recovery lineage.<a href="#section-12-2" class="pilcrow">¶</a></p>
+<p id="section-12-3">WASIX provides the extended WASI runtime environment and host integration appropriate to an application needing operations beyond pure computation. The deployment must select which filesystem, clock, randomness, network, process/thread, and host-call capabilities each guest can use. A sandbox is an enforcement boundary only when the host restricts its imports and protects secrets outside the guest's readable memory. Separate workers and resource budgets constrain malformed inputs and executable behavior; syscall-level filters and operating-system confinement supplement the WebAssembly boundary where deployment requires them.<a href="#section-12-3" class="pilcrow">¶</a></p>
+<p id="section-12-4">This deployment uses the Wasmer Edge HTTP-server app and its managed ingress. Keep authoritative state in a storage service whose durability and consistency meet the resource's requirements. The native listener runs under an independently selected WASIX or native deployment. <span>[<a href="#WasmerEdge" class="cite xref">WasmerEdge</a>]</span><a href="#section-12-4" class="pilcrow">¶</a></p>
+<div id="sec-one-url-one-request-one-sandboxed-execution">
+<section id="section-12.1">
+        <h3 id="name-one-url-one-request-one-san">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-one-url-one-request-one-san" class="section-name selfRef">One URL, one request, one sandboxed execution</a>
+        </h3>
+<p id="section-12.1-1">A vendor's <code>GET /reports/latest</code> endpoint registers an HTTP6 resource handler. The client performs the opening ceremony, then sends a sealed request with its message proof. The gateway validates framing, uses the channel's admitted twin to verify the record, and asks the policy engine if this user/runtime/route can read that resource. It invokes the appropriate WASIX handler with a temporary read-only data capability and a bounded output budget. The handler returns an HTML document and a signed or committed asset manifest. The server twin protects the response, and the client releases only verified bytes to the renderer. Every subsequent asset fetch follows the same path.<a href="#section-12.1-1" class="pilcrow">¶</a></p>
+<p id="section-12.1-2">For state-changing requests the gateway calls the business effect controller only after the operation is atomically claimed. This permits a conventional database or payment service to remain in place while the HTTP6 gateway replaces the reusable credential as the initiating authority. Retrying a lost response returns the outcome of the same operation rather than replaying the effect. Resource ownership and transaction limits are still checked by the consuming application.<a href="#section-12.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-media-and-large-streaming-flows">
+<section id="section-12.2">
+        <h3 id="name-media-and-large-streaming-f">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-media-and-large-streaming-f" class="section-name selfRef">Media and large streaming flows</a>
+        </h3>
+<p id="section-12.2-1">Interactive media uses sustained twin channels. At channel creation, the participant authorizes a conference, stream role, track policy, and maximum resource budget. A centralized conferencing server can distribute a track to multiple enrolled destinations through independent HTTP6 edges, with each recipient's encrypted frame proof tied to its own channel. A multiparty mesh creates individual pairwise channels or a group state protocol with membership epochs and sender-specific keys. HTTP6's first specification selects pairwise delivery for simplicity and defines a separate group-key management profile for high-scale mesh conferencing.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+<p id="section-12.2-2">Each protected media record carries a unique authenticator, sequence number, and stream/track identity. Key ratchets can advance every chunk or at fixed boundaries with a record-unique derivation. Application latency, jitter buffering, retransmission and packet loss handling must be measured: a sender that loses a packet must not create an uncontrolled proof replay; the receiver can detect missing positions and request authenticated recovery. The conference server is itself an admitted service with rights to forward only its specified objects. A shared public circuit attestation can establish membership eligibility, while each active channel keeps its distinct private proof keys.<a href="#section-12.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-suggested-source-modules-and-repository-boundaries">
+<section id="section-13">
+      <h2 id="name-suggested-source-modules-an">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-suggested-source-modules-an" class="section-name selfRef">Suggested source modules and repository boundaries</a>
+      </h2>
+<p id="section-13-1">The architecture's source layout is proposed as a set of independently buildable, versioned packages. <code>http6-protocol</code> defines canonical binary envelopes, version negotiation, transcript hashing, error classes and test vectors. <code>http6-crypto</code> implements the selected standard KEM, HKDF, AEAD and record MAC schedule behind a reviewed interface. <code>http6-discovery</code> validates registered service descriptors and trust roots. <code>http6-client-core</code> implements the channel state machine, process generation and ProofCheck integration. <code>http6-admission-ui</code> hosts human geometry display, origin verification and session status. <code>http6-extension-workspace</code> handles managed view, link navigation, resource fetching and permissions. <code>http6-native-host</code> supplies protected process state and transport adapters. <code>http6-wasix-gateway</code> implements ingress and proof-enforcing handlers. <code>http6-runtime-twin</code> hosts paired circuit execution with bounded imports. <code>http6-policy</code> evaluates human, machine, route and operation rules. <code>http6-ledger</code> stores consumed positions and business idempotency. <code>http6-fleet-recovery</code> manages parent/child epochs, recovery TEE identities, human-superuser ceremonies and bulk restart orchestration. <code>http6-test-harness</code> contains loopback and fault-injection acceptance suites.<a href="#section-13-1" class="pilcrow">¶</a></p>
+<p id="section-13-2">A release manifest binds each package to an exact source commit, compiled artifact digest, policy schema, capability import list, and test receipt. The browser and server runtimes can implement the same logical protocol in different languages while sharing byte-level message fixtures. Source changes to the proof engine, guest-host interface, cryptographic key schedule, or migration schema require an explicit version and interoperability test. Credentials for publication, authority, and runtime secrets belong to their designated host services rather than public source packages.<a href="#section-13-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-human-and-automated-authorization-families">
+<section id="section-14">
+      <h2 id="name-human-and-automated-authori">
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-human-and-automated-authori" class="section-name selfRef">Human and automated authorization families</a>
+      </h2>
+<p id="section-14-1">HTTP6 separates a <strong>human admission circuit</strong> from an <strong>autonomous service circuit</strong> while preserving one trust model. The human circuit opens a verified admission challenge, admits a particular local process, and establishes a scoped parent authorization. The machine circuit enters the corresponding oscillating relationship using enrolled hardware evidence, measured execution and a delegated policy. A fleet can include thousands of child circuits, but each child possesses a distinct identity, route, operation scope, and live proof state. One successful human superuser ceremony can approve a policy tree for those children; it does not produce a reusable master bearer credential that any child can copy and wield elsewhere.<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-2">A parent policy declares the maximum number of descendants, allowed service classes, approved machine inventory, process measurements, origins and ports, network route policies, permissions, transaction budgets, lifetimes, and human reapproval triggers. Child generation is a controlled authority operation. The newly authorized scheduler requests a child identity from the Minting and Delegation Service, the target machine presents its attestation, the Minting and Delegation Service checks the child's requested policy against the parent, and the scheduler issues a one-shot bootstrap invitation addressed to that exact child runtime. The child constructs a fresh HTTP6 twin with the remote service. A child cannot mint a more privileged sibling from its own local policy unless the parent explicitly delegates that operation.<a href="#section-14-2" class="pilcrow">¶</a></p>
+<p id="section-14-3">This produces a hierarchy of <strong>root human admission -&gt; fleet authorization -&gt; machine-specific child issuance -&gt; process-generation admission -&gt; channel-specific oscillation -&gt; per-message proof</strong>. The human is the authority for the selected task set. Individual automated agents become authorized participants rather than containers for a common long-lived API secret. Every child can be suspended or retired by advancing its policy or fleet epoch. A fleet-wide emergency shutdown retires the parent and all descendant admission generations according to the enrolled revocation policy.<a href="#section-14-3" class="pilcrow">¶</a></p>
+<div id="sec-machine-attributes-and-the-qualified-path">
+<section id="section-14.1">
+        <h3 id="name-machine-attributes-and-the-">
+<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-machine-attributes-and-the-" class="section-name selfRef">Machine attributes and the qualified path</a>
+        </h3>
+<p id="section-14.1-1">An enrolled automated machine has a verified device key, attestation reference values, an approved runtime measurement, a current boot counter or equivalent monotonic identity, and an expected workload. The policy can also record network IP ranges, named IPv6 destinations, interface MAC identifiers, gateway identities, selected VLAN, data center zone, and route templates. These network features enforce placement and routing rules; the machine's attestation and private keys prove its stronger identity. The remote server checks current network observations and service-origin authentication before accepting each new channel epoch. <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span><a href="#section-14.1-1" class="pilcrow">¶</a></p>
+<p id="section-14.1-2">A machine reboot creates a fresh process generation and fresh channel keys. Under <code>attested_auto</code> policy the machine can rejoin automatically if the registered hardware and runtime pass attestation, its route satisfies policy, its fleet epoch is current, and the authority grants a new bootstrap. Under <code>human_on_reboot</code>, the machine sends a request to an administrator enrolled in the Human Admission Client and remains held until an authenticated approval creates the new generation. Under <code>break_glass_only</code>, even a properly attested machine waits for the designated emergency operator ceremony. These policies let low-risk infrastructure resume quickly while giving high-impact financial, custody, and administrative services direct human control.<a href="#section-14.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-recovery-authority-tiers">
+<section id="section-14.2">
+        <h3 id="name-recovery-authority-tiers">
+<a href="#section-14.2" class="section-number selfRef">14.2. </a><a href="#name-recovery-authority-tiers" class="section-name selfRef">Recovery authority tiers</a>
+        </h3>
+<p id="section-14.2-1">The architecture uses three distinct recovery tiers, each creating fresh authority rather than reviving old sequence positions.<a href="#section-14.2-1" class="pilcrow">¶</a></p>
+<p id="section-14.2-2">
+          <strong>Tier A - ordinary attested reboot.</strong> A machine loses power, a cloud instance is replaced, or a WASIX guest exits. Its enrolled device and orchestrator supply fresh attestation; the Minting and Delegation Service verifies code measurement, route and fleet epoch; the service creates a new channel and starts its oscillation. Current event and consumption state come from durable stores. The procedure restores approved automation with minimal operator intervention.<a href="#section-14.2-2" class="pilcrow">¶</a></p>
+<p id="section-14.2-3">
+          <strong>Tier B - independent recovery TEE.</strong> An organization installs a physically and operationally separate recovery machine with hardware-backed keys and pre-enrolled, narrowly scoped disaster authority. The machine might be a solar-powered laptop with independent battery storage and an alternate network path. Its <strong>power autonomy</strong> and <strong>communications autonomy</strong> reduce common-cause failures affecting the primary data center. The TEE/HSM or equivalent protected runtime stores a designated recovery capability and monotonic state; solar power by itself supplies availability rather than cryptographic trust.<a href="#section-14.2-3" class="pilcrow">¶</a></p>
+<p id="section-14.2-4">On a primary-site outage, the recovery machine attests its own identity and current code, reads the latest independently retained checkpoint or signed recovery policy, and requests a new disaster epoch. It enumerates the permitted machines and services, applies the authorized restart policy, and mints <strong>fresh, machine-bound child bootstrap ceremonies</strong> for the replacement fleet. If the alternate network is available, it coordinates new HTTP6 twins directly with reachable services. If all outside network paths are down, it can prepare sealed, signed recovery plans and local authorizations for later delivery to pre-enrolled recipients, with a defined validity window and monotonic epoch. Actual remote services become active only after they can authenticate the recovery authority and reconcile the currently accepted state. Offline work therefore preserves a controlled recovery plan rather than pretending to complete an unreachable remote authorization.<a href="#section-14.2-4" class="pilcrow">¶</a></p>
+<p id="section-14.2-5">
+          <strong>Tier C - human-superuser restoration.</strong> If the independent recovery TEE is unavailable, a designated administrator performs an enhanced admission ceremony using a pre-enrolled disaster-recovery route. The recovery policy may require two authorized humans, a threshold of protected shares, a sealed offline recovery kit, or a physical console at the surviving trust root for high-impact installations. The operator authenticates through locally verified geometry against a known recovery authority and approves a proposed disaster epoch, destination set, and bounded child-family policy. An accountable recovery signer commits the transition and distributes fresh authorization seeds or recipient-addressed bootstrap records to the surviving machines. This is <strong>one human proof that authorizes a school of controlled progeny</strong>, followed by individual machine and route admission for each child.<a href="#section-14.2-5" class="pilcrow">¶</a></p>
+<p id="section-14.2-6">When a central authority and every enrolled recovery appliance have been destroyed, the installation follows its <strong>root-of-trust reconstitution procedure</strong>. The organization must possess a surviving pre-registered recovery trust anchor, offline protected credential material, or an explicitly governed replacement-root ceremony. If all trust-anchor material has been lost, a new root identity must be established and distributed through authenticated out-of-band administration before other machines can trust it. Human knowledge alone cannot make a destroyed signing key reappear. A sound disaster plan defines this material before deployment. <span>[<a href="#NIST80034" class="cite xref">NIST80034</a>]</span><a href="#section-14.2-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-disaster-recovery-invariants">
+<section id="section-14.3">
+        <h3 id="name-disaster-recovery-invariant">
+<a href="#section-14.3" class="section-number selfRef">14.3. </a><a href="#name-disaster-recovery-invariant" class="section-name selfRef">Disaster recovery invariants</a>
+        </h3>
+<p id="section-14.3-1">An emergency restart <strong>increments a recovery epoch</strong>, independently of ordinary channel counters. Every old runtime generation is retired or suspended, and no old nonce becomes available again. The recovery ledger records the operator and recovery machine attestations, approval policy, source checkpoint, affected service families, new epoch, selected recipients, generated child bootstraps, acknowledgements, and first valid request proofs. Every child receives a unique new process and channel generation. The system can therefore restart a school, a cluster, or a data center from one human-authorized event without circulating a reusable fleet password.<a href="#section-14.3-1" class="pilcrow">¶</a></p>
+<p id="section-14.3-2">A disaster policy defines exactly when a child may run and which duties remain held until additional review. For example, a fleet of web-cache agents may restart automatically; payroll settlement and credential exports may require a second human; signing authority may require quorum. A compromised service can be omitted from the replacement family even if it previously belonged to the fleet. Parent authorization never overrides the application owner's transaction limits or the service's own policy enforcement point.<a href="#section-14.3-2" class="pilcrow">¶</a></p>
+<p id="section-14.3-3">
+          <strong>Failure scenario 1: local utility power loss.</strong> The main data center loses electricity. Primary twins time out. The independent recovery machine remains available on its battery/solar supply, and its trusted ledger reference identifies the latest accepted state. When replacement workers boot, they enter a fresh attestation and per-machine admission sequence; stale proofs fail the epoch check.<a href="#section-14.3-3" class="pilcrow">¶</a></p>
+<p id="section-14.3-4">
+          <strong>Failure scenario 2: primary fiber outage with alternate communications.</strong> The main connection fails, but the recovery TEE has a cellular, satellite or separately provisioned private connection. The recovery authority verifies the alternative route against its own explicit policy, creates a disaster channel epoch, and issues targeted child bootstraps to reachable sites. Human browser clients with a strict route policy still require new human admission after route change.<a href="#section-14.3-4" class="pilcrow">¶</a></p>
+<p id="section-14.3-5">
+          <strong>Failure scenario 3: independent TEE process crash.</strong> A watchdog detects that the backup authority process terminated. Rebooting its operating system alone gives it no continuing channel proof. The protected machine identity and current recovery policy permit a fresh attested activation only under its designated tier-B rule. Failure of the machine attestation, tamper state or recovery material routes activation to the human-superuser tier.<a href="#section-14.3-5" class="pilcrow">¶</a></p>
+<p id="section-14.3-6">
+          <strong>Failure scenario 4: total loss of backup recovery devices.</strong> A designated administrator opens a separately registered human recovery entry point, proves control through the Human Admission Client, participates in any required co-approval, and establishes a new parent fleet epoch through the surviving root trust. Each child subsequently creates its own keys and proof stream, allowing hundreds of services to return under one approved organizational recovery decision.<a href="#section-14.3-6" class="pilcrow">¶</a></p>
+<p id="section-14.3-7">
+          <strong>Failure scenario 5: stolen child WASM circuit or cloned virtual machine.</strong> A copied binary or VM image reaches a different server. Its attempt to use the old circuit identity is bound to the previous machine, process generation and epoch. The service requires fresh machine evidence and route membership. Copying historical witness outputs provides consumed sequence positions. The cloned process must be separately admitted before it can participate in an authorized twin pair.<a href="#section-14.3-7" class="pilcrow">¶</a></p>
+<p id="section-14.3-8">
+          <strong>Failure scenario 6: stale database restored from backup.</strong> A previous ledger snapshot appears to forget spent proof positions. The service compares its state with independently retained witness/checkpoint or disaster-epoch evidence and holds operations when current state cannot be established. It resumes after state reconciliation or fresh authorized epoch transition. This is essential because runtime-bound proofs still require retained replay history to make consumption meaningful.<a href="#section-14.3-8" class="pilcrow">¶</a></p>
+<p id="section-14.3-9">
+          <strong>Failure scenario 7: malicious operator requests a huge fleet.</strong> The root policy limits delegated child count, allowed service images, destinations, resource budgets and permitted operations. A request exceeding its policy enters held review. The event is logged under the human identity and epoch, while each granted child remains independently auditable and revocable.<a href="#section-14.3-9" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-recovery-ui-and-operator-workflow">
+<section id="section-14.4">
+        <h3 id="name-recovery-ui-and-operator-wo">
+<a href="#section-14.4" class="section-number selfRef">14.4. </a><a href="#name-recovery-ui-and-operator-wo" class="section-name selfRef">Recovery UI and operator workflow</a>
+        </h3>
+<p id="section-14.4-1">The admission recovery console should present a compact disaster summary: affected fleet, unavailable service count, current recovery authority, machine inventory, last verified checkpoint, pending route changes, required approvers, and projected child instances. The operator selects a recovery policy, sees each privilege class, and approves the creation of a new fleet generation through the admission challenge. The console displays the new parent ID, issued children, successful attestation, channels established, held exceptions, and any incomplete business effects requiring reconciliation.<a href="#section-14.4-1" class="pilcrow">¶</a></p>
+<p id="section-14.4-2">The experience distinguishes <strong>authorization</strong>, <strong>deployment</strong>, <strong>channel establishment</strong>, and <strong>business readiness</strong>. A human may approve the fleet and still have downstream workers unavailable because they lack power, accepted software, route access or a valid checkpoint. Each level is recorded separately. An offline approval package is sealed to its intended recipients and opened only by the authenticated machine, with the current policy epoch enforced when connectivity returns. A delayed package from an older epoch is refused.<a href="#section-14.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-illustrative-recovery-policy">
+<section id="section-14.5">
+        <h3 id="name-illustrative-recovery-polic">
+<a href="#section-14.5" class="section-number selfRef">14.5. </a><a href="#name-illustrative-recovery-polic" class="section-name selfRef">Illustrative Recovery Policy</a>
+        </h3>
+<div class="lang-yaml sourcecode" id="section-14.5-1">
+<pre>
+schema: http6.fleet-recovery.policy.v0
+fleet: research-datacenter-west
+root_admission:
+  mode: human_admission
+  roles: [fleet_superuser]
+  approve_child_policy: true
+  max_children: 512
+  high_impact_actions: second_human_approval
+ordinary_machine_restart:
+  mode: attested_auto
+  require_measured_runtime: true
+  require_current_fleet_epoch: true
+  approved_routes: [private_ingress, registered_service_endpoint]
+independent_recovery:
+  mode: pre_enrolled_tee
+  power: autonomous_battery_solar
+  alternate_network: authorized_disaster_link
+  checkpoint: independently_retained
+  issue_new_epoch: true
+catastrophic_recovery:
+  mode: human_superuser_ceremony
+  recovery_root: pre_enrolled_offline_or_surviving_root
+  create_new_parent_generation: true
+  child_admission: machine_attestation_and_route_policy
+  preserve_consumed_history: true
+child_policy:
+  per_machine_identity: required
+  per_process_generation: required
+  per_message_proof: required
+  independent_revocation: true
+</pre><a href="#section-14.5-1" class="pilcrow">¶</a>
+</div>
+<p id="section-14.5-2">This YAML is a source-level <strong>illustrative policy schema</strong>, not an already deployed service configuration. The deployment implementation must define signing, validation, authorization precedence, version migration, and storage semantics for each field. Any operator-side edit to fleet policy requires an authenticated administrative operation and an audit event.<a href="#section-14.5-2" class="pilcrow">¶</a></p>
+<span id="name-three-recovery-authority-ti"></span><div id="recovery">
+<figure id="figure-5">
+          <div class="alignLeft art-ascii-art art-text artwork" id="section-14.5-3.1">
+<pre>
+Failed or retired generation
+  A. Enrolled machine -&gt; fresh attestation and approved route
+  B. Independent recovery TEE -&gt; surviving trusted checkpoint
+  C. Authorized human -&gt; ceremony under surviving recovery root
+                           |
+                           v
+          New parent fleet epoch retains spent proof positions
+             |                                    |
+             v                                    v
+   Fresh machine-bound child admissions     Ledger and witness
+             |
+             v
+   Per-service twin, new keys, and fresh record proofs
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-three-recovery-authority-ti" class="selfRef">Three recovery authority tiers</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-implementation-work-packages-and-direct-deployment-path">
+<section id="section-15">
+      <h2 id="name-implementation-work-package">
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-implementation-work-package" class="section-name selfRef">Implementation work packages and direct deployment path</a>
+      </h2>
+<p id="section-15-1">The program begins by specifying one authenticated request and one authenticated response through two synthetic, separately hosted executors. It then extends that primitive to a page with dependencies, a running browser session, cross-origin navigation, and a recoverable agent fleet. All packages share exact versioned protocol fixtures. The rollout deliberately establishes a small verifiable unit before expanding its execution and browser privileges.<a href="#section-15-1" class="pilcrow">¶</a></p>
+<p id="section-15-2">
+        <strong>WP-01 - Freeze the cryptographic and transcript specification.</strong> Select the supported KEM/key agreement, hash, HKDF, AEAD and MAC construction. Define canonical CBOR encoding, typed records, role and direction labels, key lifetime, rekey, protocol versions, authenticated service discovery, certificate or enrolled-attestation chain, and handshake transcript confirmation. Produce deterministic positive test vectors, corrupted-record vectors, and downgrade/reflection refusal vectors. The test must demonstrate that the client and server derive compatible directional secrets, and that different sequences, directions, and channel generations result in distinct record authentication contexts.<a href="#section-15-2" class="pilcrow">¶</a></p>
+<p id="section-15-3">
+        <strong>WP-02 - Human Admission Client to executor admission.</strong> Implement server availability and proof, trusted origin presentation, measured client process proposal, geometry challenge, consumed human decision, and twin process creation. Bind admitted runtime generation and service identity to the exact handshake. Verify a cloned executable, copied geometry response, forged server identity, changed route, and post-crash process all require fresh admission. Preserve saved personal circuits and existing Human Admission Client data during integration.<a href="#section-15-3" class="pilcrow">¶</a></p>
+<p id="section-15-4">
+        <strong>WP-03 - Wasmer WASIX HTTP6 service.</strong> Assemble a generic WASIX HTTP gateway with an admitted server circuit twin, resource budget, capability manifest, authenticated ProofCheck adapter, and durable ledger client. Deploy it to a controlled Wasmer Edge app using the current HTTP-server profile. Record the actual returned app URL, package identity, configuration and digest. Use a separate database or shared durable state service for nonce consumption and idempotency. Test instance stop/start, parallel app instances, invalid binary import, and wrong-tenant access.<a href="#section-15-4" class="pilcrow">¶</a></p>
+<p id="section-15-5">
+        <strong>WP-04 - HTTP6 browser workspace.</strong> Package the admission opening ceremony, channel adapter, HTML/content renderer, URL mapping, resource scheduler, manifest integrity checks, link interception, form submission, download handling and origin UI. Test a page containing styles, fonts, nested images, script-free interactions and link navigation. Introduce scripts only through a declared isolate that can neither bypass the HTTP6 scheduler nor directly invoke protected host operations. Run browser extension and native helper builds as distinct accepted products.<a href="#section-15-5" class="pilcrow">¶</a></p>
+<p id="section-15-6">
+        <strong>WP-05 - Agent executor and policy.</strong> Enroll one device, one measured WASIX executable and one exact service route. Start an authorized machine twin, verify every request and response, then reboot it. Exercise <code>attested_auto</code>, <code>human_on_reboot</code> and <code>break_glass_only</code> restart policies. Test wrong source address, attested-but-wrong executable, stolen process image, alternate IPv6 route and cloned binary.<a href="#section-15-6" class="pilcrow">¶</a></p>
+<p id="section-15-7">
+        <strong>WP-06 - Fleet admission and disaster recovery.</strong> Register a parent user, a modest test fleet, and one independently powered backup TEE. Qualify restoration from power loss, network isolation, alternate-network reentry, a failed primary checkpoint, and missing backup authority. Exercise human-superuser reconstitution against a known offline trust root, generate a fresh parent epoch and per-child admissions, and verify that a retired child cannot rejoin under its old proof chain.<a href="#section-15-7" class="pilcrow">¶</a></p>
+<p id="section-15-8">
+        <strong>WP-07 - Native transport.</strong> Implement native HTTP6 records on a controlled network with explicit local OS/browser integration. Match the <code>http6.n1</code> end-to-end confidentiality and integrity objectives independent of the outer HTTPS wrapper. Test active network interception, server impersonation, packet corruption, message replay, key compromise, forward-secrecy behavior and sustained load. Move one controlled asset/API service to a native HTTP6 endpoint while maintaining a separate conventional HTTPS service for incompatible clients.<a href="#section-15-8" class="pilcrow">¶</a></p>
+<p id="section-15-9">
+        <strong>WP-08 - Media and mesh.</strong> Begin with two endpoints and a relay; add three synchronized participants and a group membership epoch. Verify track provenance, per-packet or per-chunk proofs, out-of-order detection, slow consumer behavior, stream close, rekey, removal of one member and a reconnect requiring a new admitted generation. Publish latency and bandwidth measurements alongside successful secure behavior.<a href="#section-15-9" class="pilcrow">¶</a></p>
+<div id="sec-milestones-and-acceptance-conditions">
+<section id="section-15.1">
+        <h3 id="name-milestones-and-acceptance-c">
+<a href="#section-15.1" class="section-number selfRef">15.1. </a><a href="#name-milestones-and-acceptance-c" class="section-name selfRef">Milestones and acceptance conditions</a>
+        </h3>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Milestone</th>
+              <th class="text-left" rowspan="1" colspan="1">Implementation output</th>
+              <th class="text-left" rowspan="1" colspan="1">Required acceptance evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M0: source and protocol freeze</td>
+              <td class="text-left" rowspan="1" colspan="1">Exact codec, cryptographic suites, record profile and threat model</td>
+              <td class="text-left" rowspan="1" colspan="1">Byte-identical cross-language vectors; peer identity and downgrade refusal</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M1: one-shot admission</td>
+              <td class="text-left" rowspan="1" colspan="1">Human admission proof instantiates one measured twin pair</td>
+              <td class="text-left" rowspan="1" colspan="1">Fresh geometry succeeds; replay and wrong-generation attempts fail</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M2: encrypted oscillation</td>
+              <td class="text-left" rowspan="1" colspan="1">Request, response and heartbeat proofs on one live channel</td>
+              <td class="text-left" rowspan="1" colspan="1">Distinct proofs and keys; a sequence is consumed at most once; crash retires generation</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M3: WASIX web delivery</td>
+              <td class="text-left" rowspan="1" colspan="1">Gateway serves HTML, CSS, image and a second page</td>
+              <td class="text-left" rowspan="1" colspan="1">Each asset checked before rendering; resource and tenant isolation pass</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M4: extension/native bridge</td>
+              <td class="text-left" rowspan="1" colspan="1">Customer browses in an HTTP6 workspace</td>
+              <td class="text-left" rowspan="1" colspan="1">Link and form navigation remain within the controlled scheduler</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M5: agent/fleet</td>
+              <td class="text-left" rowspan="1" colspan="1">Attested machines, child delegation and reboot policies</td>
+              <td class="text-left" rowspan="1" colspan="1">Copied circuit and wrong route refused; revocation reaches descendants</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M6: disaster recovery</td>
+              <td class="text-left" rowspan="1" colspan="1">Independent recovery TEE and human-superuser fallback</td>
+              <td class="text-left" rowspan="1" colspan="1">New epoch authorized, spent proofs retained, one fleet restart audited</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M7: native channel</td>
+              <td class="text-left" rowspan="1" colspan="1">TLS-independent HTTP6 endpoint in a controlled environment</td>
+              <td class="text-left" rowspan="1" colspan="1">Active on-path and malicious endpoint tests; confidentiality/integrity acceptance</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">M8: scalable conference</td>
+              <td class="text-left" rowspan="1" colspan="1">Multi-recipient proof-bearing media</td>
+              <td class="text-left" rowspan="1" colspan="1">Authenticated track/packet identities, membership rekey, measured jitter</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-15.1-2">These are engineering completion gates and a build sequence. A source test, a deployed website, a proven cryptographic implication, and an accepted end-to-end channel are distinct forms of evidence. The release registry records each separately so product messaging identifies the exact accepted profile.<a href="#section-15.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-operational-security-monitoring-and-recovery-controls">
+<section id="section-16">
+      <h2 id="name-operational-security-monito">
+<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-operational-security-monito" class="section-name selfRef">Operational security, monitoring, and recovery controls</a>
+      </h2>
+<p id="section-16-1">A proof-based channel is operationally secure when the service can explain <strong>who admitted it, which machine and process operated it, what resource it touched, what sequence was consumed, and which business effect completed</strong>. The HTTP6 observability schema therefore records opaque channel IDs, verified service identities, attestation decisions, parent/child lineage, policy epochs, sequence-advance summaries, route state transitions, and reconciliation references. It minimizes personal proof material, raw enrollment secrets, decrypted private circuits, traffic keys, and protected business payloads in general-purpose logs.<a href="#section-16-1" class="pilcrow">¶</a></p>
+<p id="section-16-2">Operators monitor rejected handshake attempts, abnormal geometry failures, expired sequence positions, stalled heartbeats, route changes, failed attestation, rejected executable measurements, concurrent conflicting child starts, missing checkpoint members, rekey failures, and disaster epoch creation. An elevated rate of revoked proofs is a measurable symptom of replay attempts or client bugs; the remediation distinguishes those possibilities without exposing credential secrets in telemetry.<a href="#section-16-2" class="pilcrow">¶</a></p>
+<p id="section-16-3">A controlled termination explicitly invalidates the generation and retires outstanding positions. A crash triggers remote suspicion and closes access after the heartbeat deadline. A recovered worker performs fresh admission, and business operations reconcile their original IDs. A human-controlled runtime reacquires an admission proof when strict policy requires it; a machine-controlled runtime uses an enrolled restart policy; a catastrophic fleet invokes one of the recovery tiers. Restored databases never treat a historical unused value as current without checking independently anchored consumption history.<a href="#section-16-3" class="pilcrow">¶</a></p>
+<p id="section-16-4">Machine and route allowlists require ongoing updates as infrastructure changes. Vendor administrators enroll new IPv6 networks, planned proxy gateways, new WASIX release hashes, and changed hardware identity under governed policy. Changes produce a new policy epoch, which is recorded in the accepted channel and every new proof. An emergency proxy replacement cannot silently inherit a prior server identity simply because its hostname matches.<a href="#section-16-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-open-engineering-decisions-to-fix-in-the-protocol-profile">
+<section id="section-17">
+      <h2 id="name-open-engineering-decisions-">
+<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-open-engineering-decisions-" class="section-name selfRef">Open engineering decisions to fix in the protocol profile</a>
+      </h2>
+<p id="section-17-1">A specification for first implementation must select a finite, reviewable parameter set: cryptographic suites and algorithm agility; exact peer-identity roots; hardware and TEE attestation format; proof-to-key-schedule binding; record codec; maximum message and chunk sizes; rekey thresholds; channel liveness timeouts; congestion, retransmission and ordering policy; persistent replay-state schema; acceptable clock skew; operating-system privilege model; and private-data retention. The same profile also fixes the exact route canonicalizer and policies for IPv4/IPv6 mobility. Selection is a product and engineering decision recorded in the release manifest rather than an untrusted on-the-wire default.<a href="#section-17-1" class="pilcrow">¶</a></p>
+<p id="section-17-2">At the browser boundary, the initial renderer must decide which remote content types can execute code and how it enforces a content security policy. For the first milestone, an HTML/CSS/image/document subset with trusted link handling offers a measurable demonstration of secure web navigation. General-purpose JavaScript can follow after the renderer's network and permission interception is demonstrably complete. For a fully native browser, standards compatibility, accessibility, service workers, cache semantics, CORS/origin rules, and download protections deserve independent feature matrices.<a href="#section-17-2" class="pilcrow">¶</a></p>
+<p id="section-17-3">At the recovery boundary, the design must specify custody of the offline root, last-accepted state preservation, approval quorum, authorized site list, how disaster epochs are propagated through isolated networks, the maximum child issuance permitted in an outage, and the exact test proving that retired authority cannot revive from a stale device image. An independently powered laptop increases survivability only if its trust material, code, retained state and communications plan remain usable during the emergency.<a href="#section-17-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-architectural-conclusion">
+<section id="section-18">
+      <h2 id="name-architectural-conclusion">
+<a href="#section-18" class="section-number selfRef">18. </a><a href="#name-architectural-conclusion" class="section-name selfRef">Architectural conclusion</a>
+      </h2>
+<p id="section-18-1">HTTP6 is proposed as a complete alternative web-channel architecture built around <strong>human-admitted live circuits, independently authenticated service twins, per-message proof, synchronized encryption, WASIX-bounded execution, and policy-governed lifetime</strong>. Its initial admission geometry ceremony gives a person the authority to open a particular measured runtime. Its oscillation gives that runtime a distinct cryptographic proof for each request, response, asset, media block and heartbeat. Its fleet model gives an administrator control over whole schools of agent runtimes while preserving each child's machine, route and operation identity.<a href="#section-18-1" class="pilcrow">¶</a></p>
+<p id="section-18-2">A vendor can begin by exposing an HTTP6 gateway behind an existing web endpoint and gradually transfer resources to proof-enforced APIs. A controlled browser workspace makes the interaction visible. Native HTTP6 connections can later replace TLS on admitted channels by providing authenticated peer negotiation and encrypted record transport directly. The disaster-recovery hierarchy preserves operational continuity through machine-attested reboot, independent recovery TEE, and human-superuser reconstitution of a new fleet epoch. The resulting unit of trust is <strong>a living, authenticated process making a specific request in the next verified channel state</strong>, rather than a bearer artifact that remains useful merely because its expiration time lies in the future.<a href="#section-18-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-security-considerations">
+<section id="section-19">
+      <h2 id="name-security-considerations">
+<a href="#section-19" class="section-number selfRef">19. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-19-1">The trust boundary includes service discovery, the admission presenter, the enrolled keys, resource authorization, and the durable replay and operation state. A deployment needs authenticated peer identity and handshake confirmation before admitting protected records. The selected key schedule must provide directional separation and unique nonces under each traffic key. The chosen wire format needs explicit size bounds, authenticated version negotiation, and deterministic interpretation by independent peers. A working handshake sketch or an approved algorithm alone supplies insufficient evidence to qualify the composed channel.<a href="#section-19-1" class="pilcrow">¶</a></p>
+<p id="section-19-2">An authenticated record can still request an out-of-policy operation. The enforcement point applies current delegation and resource policy to every path that can make the effect. It retains consumed positions across restarts, and it reconciles uncertainty against the resource's durable observation before permitting a second attempt. A transport acknowledgement records delivery. A signed outcome tied to the resource journal records what the resource committed. Recovery depends on retained trusted state and authority that survive the specified failure domain.<a href="#section-19-2" class="pilcrow">¶</a></p>
+<p id="section-19-3">TLS protects the HTTPS compatibility carrier up to the TLS endpoint. An independently protected inner record requires its own authenticated key schedule and endpoint rules. The header binding authenticates its covered HTTP semantics and delegates confidentiality to TLS. A TLS terminator can read the portion of the exchange protected only by that TLS leg. Limit plaintext, proof material, and credentials at browser, gateway, sandbox, and telemetry boundaries. <span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>
+        <span>[<a href="#RFC9530" class="cite xref">RFC9530</a>]</span><a href="#section-19-3" class="pilcrow">¶</a></p>
+<p id="section-19-4">Process and route changes require current authority for the applicable policy. A geographic or network address can supply a placement signal. Authorized hardware keys, runtime measurements, and fresh attestation provide the machine identity evidence. Minimize private admission, route, and recovery metadata. A compromised authorized endpoint requires containment, revocation, and resource-side enforcement.<a href="#section-19-4" class="pilcrow">¶</a></p>
+<p id="section-19-5">Native-channel claims depend on a separately reviewed concrete protocol and on independent implementation evidence. A private-reference privacy result applies to its stated observation model and assumptions. Channel confidentiality, authentication, replay protection, enforcement, and durable recovery each have their own conditions.<a href="#section-19-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-iana-considerations">
+<section id="section-20">
+      <h2 id="name-iana-considerations">
+<a href="#section-20" class="section-number selfRef">20. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-20-1">This document makes no request of IANA. HTTP6 profile names and the local scheme example are design identifiers. A protocol version, public URI scheme, application-layer protocol negotiation identifier, or HTTP field registration would require a dedicated wire specification and the applicable registration process.<a href="#section-20-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<section id="section-21">
+      <h2 id="name-informative-references">
+<a href="#section-21" class="section-number selfRef">21. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+      </h2>
+<dl class="references">
+<dt id="AuthorityContinuity">[AuthorityContinuity]</dt>
+      <dd>
+<span class="refAuthor">al., F. D. R. E.</span>, <span class="refTitle">"HTTP6 Authority Continuity from Human Approval to Resource Commitment"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-rosario-http6-authority-continuity-00</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-rosario-http6-authority-continuity-00">https://datatracker.ietf.org/doc/html/draft-rosario-http6-authority-continuity-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ChromeDNR">[ChromeDNR]</dt>
+      <dd>
+<span class="refAuthor">Developers, G. C. F.</span>, <span class="refTitle">"Declarative Net Request API"</span>, <span>&lt;<a href="https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest/">https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ChromeMessaging">[ChromeMessaging]</dt>
+      <dd>
+<span class="refAuthor">Developers, G. C. F.</span>, <span class="refTitle">"Native messaging"</span>, <span>&lt;<a href="https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging">https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ChromeRemoteCode">[ChromeRemoteCode]</dt>
+      <dd>
+<span class="refAuthor">Developers, G. C. F.</span>, <span class="refTitle">"Deal with remote hosted code violations"</span>, <span>&lt;<a href="https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code">https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="NIST80034">[NIST80034]</dt>
+      <dd>
+<span class="refAuthor">al., M. S. E.</span>, <span class="refTitle">"Contingency Planning Guide for Federal Information Systems"</span>, <span class="seriesInfo">NIST SP 800-34 Rev. 1</span>, <time datetime="2010-11" class="refDate">November 2010</time>, <span>&lt;<a href="https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final">https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9110">[RFC9110]</dt>
+      <dd>
+<span class="refAuthor">al., R. F. E.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">RFC 9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9110/">https://www.rfc-editor.org/info/rfc9110/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9180">[RFC9180]</dt>
+      <dd>
+<span class="refAuthor">al., R. B. E.</span>, <span class="refTitle">"Hybrid Public Key Encryption"</span>, <span class="seriesInfo">RFC 9180</span>, <time datetime="2022-02" class="refDate">February 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9180/">https://www.rfc-editor.org/info/rfc9180/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9334">[RFC9334]</dt>
+      <dd>
+<span class="refAuthor">al., H. B. E.</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Architecture"</span>, <span class="seriesInfo">RFC 9334</span>, <time datetime="2023-01" class="refDate">January 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9334/">https://www.rfc-editor.org/info/rfc9334/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9421">[RFC9421]</dt>
+      <dd>
+<span class="refAuthor">al., A. B. E.</span>, <span class="refTitle">"HTTP Message Signatures"</span>, <span class="seriesInfo">RFC 9421</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9421/">https://www.rfc-editor.org/info/rfc9421/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9449">[RFC9449]</dt>
+      <dd>
+<span class="refAuthor">al., B. C. E.</span>, <span class="refTitle">"OAuth 2.0 Demonstrating Proof of Possession (DPoP)"</span>, <span class="seriesInfo">RFC 9449</span>, <time datetime="2023-05" class="refDate">May 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9449/">https://www.rfc-editor.org/info/rfc9449/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9530">[RFC9530]</dt>
+      <dd>
+<span class="refAuthor">Pardue, R. P. A. L.</span>, <span class="refTitle">"Digest Fields"</span>, <span class="seriesInfo">RFC 9530</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9530/">https://www.rfc-editor.org/info/rfc9530/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9846">[RFC9846]</dt>
+      <dd>
+<span class="refAuthor">Rescorla, E.</span>, <span class="refTitle">"The Transport Layer Security (TLS) Protocol Version 1.3"</span>, <span class="seriesInfo">RFC 9846</span>, <time datetime="2026-07" class="refDate">July 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9846/">https://www.rfc-editor.org/info/rfc9846/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="W1Binding">[W1Binding]</dt>
+      <dd>
+<span class="refAuthor">al., F. D. R. E.</span>, <span class="refTitle">"HTTP6 W1 Binding for Autonomous AI Agents"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-rosario-http6-w1-profile-00</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-rosario-http6-w1-profile-00">https://datatracker.ietf.org/doc/html/draft-rosario-http6-w1-profile-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WasmerEdge">[WasmerEdge]</dt>
+    <dd>
+<span class="refAuthor">Wasmer</span>, <span class="refTitle">"Wasmer Edge Apps"</span>, <span>&lt;<a href="https://docs.wasmer.io/edge/learn/apps/">https://docs.wasmer.io/edge/learn/apps/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+<div id="sec-vocabulary">
+<section id="appendix-A">
+      <h2 id="name-vocabulary">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-vocabulary" class="section-name selfRef">Vocabulary</a>
+      </h2>
+<p id="appendix-A-1">
+        <strong>HTTP6:</strong> proposed proof-native, proof-carrying web/API channel. <strong>Human Admission Client:</strong> user-facing admission and proof application. <strong>HTTP6 reference architecture:</strong> proof, custody, runtime, policy, authority and infrastructure services (Proof Authority, Enrollment Service, Minting and Delegation Service, Policy Decision Point, Authoritative State Plane, Consumption Ledger). <strong>Rosario-Wang:</strong> underlying private-reference proof construction. <strong>Twin:</strong> a pair of authenticated circuit executors maintaining synchronized channel state. <strong>Oscillation:</strong> continuing direction-specific exchange of authenticated, encrypted, fresh message records. <strong>Human admission:</strong> interactive local challenge required to create a specified process generation. <strong>Child circuit:</strong> a distinct policy-constrained machine or process issued under an authorized fleet parent. <strong>Recovery TEE:</strong> pre-enrolled protected recovery processor capable of creating a new recovery epoch under its assigned policy. <strong>Disaster root:</strong> surviving trust material and ceremony needed to establish fleet authority when regular recovery hardware is unavailable.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-acknowledgments">
+<section id="appendix-B">
+      <h2 id="name-acknowledgments">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-B-1">This document adapts the November 8, 2026 HTTP6 architecture credited to the HTTP6 research team and the Rosario-Wang architecture. That source supplies the original design, deployment scope, diagrams, work packages, and milestones.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-C">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Frank Dylan Rosario (<span class="role">editor</span>)</span></div>
+<div dir="auto" class="left"><span class="org">Rosario Cybernetics</span></div>
+<div class="url">
+<span>URI:</span>
+<a href="https://www.http6.org/" class="url">https://www.http6.org/</a>
+</div>
+</address>
+</section>
+</div>
+
+</body>
+</html>

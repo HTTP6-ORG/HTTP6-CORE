@@ -8,6 +8,10 @@ HTTP6 is a proposed protocol that lets a service check whether a person authoriz
 
 W1 carries signed requests over HTTPS. In one example, a scientist authorizes ten compute credits for two workers. Each requests six. The provider checks their shared allowance, records one six-credit charge, and leaves four credits available. [Run the W1 examples on HTTP6.org](https://www.http6.org/developers/w1-example/)
 
+## Architecture review draft
+
+The [HTTP6 Proof-Native Architecture](docs/drafts/http6-proof-native-architecture-00/README.md) is project review draft 00, edited by Frank Dylan Rosario. It describes human-admitted runtimes, proof-bearing exchanges over HTTPS, and proposed managed-browser and native-channel deployments. This 3 December 2026 edition has intended Informational status and carries its document notices in the RFC-format copies.
+
 ## Licensing
 
 HTTP6 is open source under the MIT License, including for commercial use. Teams can sign payloads, send signatures in HTTP headers, implement their own one-time proofs, and check requests against policy and a ledger. [MIT License](LICENSE)
