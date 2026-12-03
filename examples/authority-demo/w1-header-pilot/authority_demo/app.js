@@ -6,6 +6,8 @@ const advance = byId('advance-step');
 const download = byId('download-evidence');
 const list = byId('case-list');
 const announcement = byId('status-message');
+const statePath = './api/state';
+const stepPath = './api/step';
 let current = { runId: null, events: [], next: null };
 let pending = false;
 
@@ -268,7 +270,7 @@ async function update(path, method = 'GET') {
   showStatus(method === 'GET' ? 'Reading demo state.' : 'Waiting for the receiving service.');
   try {
     const headers = { 'Content-Type': 'application/json' };
-    if (path === '/api/step' && current.runId) {
+    if (path === stepPath && current.runId) {
       headers['If-Match'] = `"${current.runId}-${current.events.length}"`;
     }
     const options = method === 'GET' ? { cache: 'no-store' } : {
@@ -279,9 +281,12 @@ async function update(path, method = 'GET') {
     const response = await fetch(path, options);
     const state = await response.json().catch(() => null);
     if (!response.ok) {
-      if (path === '/api/step' && response.status === 409) {
-        const latest = await fetch('/api/state', { cache: 'no-store' }).then(reply => reply.json()).catch(() => null);
+      if (path === stepPath && response.status === 409) {
+        const latest = await fetch(statePath, { cache: 'no-store' }).then(reply => reply.json()).catch(() => null);
         if (Array.isArray(latest?.events)) render(latest);
+      }
+      if (path === statePath && response.status === 503) {
+        throw new Error('The live demo is temporarily unavailable. Try Load demo approval or read the recorded walkthrough.');
       }
       throw new Error(state?.error || `The demo returned HTTP ${response.status}.`);
     }
@@ -306,6 +311,6 @@ async function update(path, method = 'GET') {
   }
 }
 
-load.addEventListener('click', () => update('/api/run', 'POST'));
-advance.addEventListener('click', () => update('/api/step', 'POST'));
-update('/api/state');
+load.addEventListener('click', () => update('./api/run', 'POST'));
+advance.addEventListener('click', () => update(stepPath, 'POST'));
+update(statePath);
