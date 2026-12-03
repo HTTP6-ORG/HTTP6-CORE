@@ -27,7 +27,16 @@
           <button type="button" id="advance-step" class="button primary" disabled>Send next request</button>
           <a href="/api/evidence" id="download-evidence" class="download" download hidden>Download signed evidence</a>
         </div>
-        <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true">Connecting to the local demo.</p>
+        <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true">Connecting to the demo.</p>
+        <details class="run-guide">
+          <summary>How to check a run</summary>
+          <ol>
+            <li>Choose <strong>Load demo approval</strong>, then <strong>Send a request without proof</strong>. The receiving service shows <strong>Caller unverified</strong>.</li>
+            <li>Choose <strong>Worker A asks for seven credits</strong>. Check the <strong>Caller</strong>, <strong>Signing key</strong>, and <strong>Verified authority chain</strong> in <strong>Receiving service</strong>. The six-credit limit denies the request. The ledger shows <strong>0 charge rows</strong> and <strong>10 credits available</strong>.</li>
+            <li>Choose <strong>Worker A asks for six credits</strong>. The ledger shows <strong>1 charge row</strong> and <strong>4 credits available</strong>. Advance through Worker B’s request and the exact replay. The balance stays at four.</li>
+            <li>Choose <strong>Ask for the original receipt</strong>. Check that <strong>Outcome receipt</strong> says <strong>Verified</strong>, then open <strong>Inspect HTTP request and response</strong> under <strong>Agent requests</strong> to see the signed exchange.</li>
+          </ol>
+        </details>
       </section>
 
       <div class="panels">
@@ -81,6 +90,6 @@
         </section>
       </div>
     </main>
-    <noscript><p class="frame status-message">Enable JavaScript to run the local demonstration in this browser.</p></noscript>
+    <noscript><p class="frame status-message">Enable JavaScript to run the interactive demonstration in this browser.</p></noscript>
   </body>
 </html>

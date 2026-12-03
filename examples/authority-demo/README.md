@@ -33,3 +33,15 @@ python3 -B authority_demo/verify.py /tmp/http6-authority-evidence.json --tamper-
 ```
 
 The verifier uses independently configured public fixture keys to check the approval, grants, application signatures, and receipt association. It checks the recorded SQLite observations against the signed receipt and expected effects. The SQLite snapshots and TLS metadata are local observations in the capture. This recording documents synthetic one-host evidence. The pilot’s separate interoperability matrix documents its other HTTP versions.
+
+## Run the hosted container
+
+Build from the extracted source archive or the GitHub `examples/authority-demo` directory. The container needs no account credentials or private signing keys. For a local container test, publish the browser port on loopback only.
+
+```sh
+docker build -t http6-authority-demo .
+docker run --rm -p 127.0.0.1:4330:8080 \
+  -e HTTP6_DEMO_ORIGIN=http://127.0.0.1:4330 http6-authority-demo
+```
+
+For public hosting, use `HTTP6_DEMO_ORIGIN` with the canonical public HTTPS origin and route that origin’s traffic to the container’s `PORT`. Keep one running replica for this demonstration. The application gives each browser a private, short-lived synthetic session. Expired or restarted sessions require a fresh run. Download the signed evidence before closing the browser. The private resource listeners and SQLite data stay inside the container.

@@ -267,15 +267,25 @@ async function update(path, method = 'GET') {
   controls();
   showStatus(method === 'GET' ? 'Reading demo state.' : 'Waiting for the receiving service.');
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (path === '/api/step' && current.runId) {
+      headers['If-Match'] = `"${current.runId}-${current.events.length}"`;
+    }
     const options = method === 'GET' ? { cache: 'no-store' } : {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: '{}',
     };
     const response = await fetch(path, options);
-    if (!response.ok) throw new Error(`The local demo returned HTTP ${response.status}.`);
-    const state = await response.json();
-    if (!Array.isArray(state.events)) throw new Error('The local demo returned an unexpected state.');
+    const state = await response.json().catch(() => null);
+    if (!response.ok) {
+      if (path === '/api/step' && response.status === 409) {
+        const latest = await fetch('/api/state', { cache: 'no-store' }).then(reply => reply.json()).catch(() => null);
+        if (Array.isArray(latest?.events)) render(latest);
+      }
+      throw new Error(state?.error || `The demo returned HTTP ${response.status}.`);
+    }
+    if (!Array.isArray(state?.events)) throw new Error('The demo returned an unexpected state.');
     render(state);
     const event = state.events.at(-1);
     if (event) {
@@ -285,7 +295,7 @@ async function update(path, method = 'GET') {
       showStatus(state.runId ? 'Synthetic approval loaded. Send the first request.' : 'Ready to load the synthetic approval.');
     }
   } catch (error) {
-    showStatus(error instanceof Error ? error.message : 'Could not connect to the local demo.', true);
+    showStatus(error instanceof Error ? error.message : 'Could not connect to the demo.', true);
   } finally {
     pending = false;
     controls();
