@@ -35,9 +35,10 @@
             <li>Choose <strong>Load demo approval</strong>, then <strong>Send a request without proof</strong>. The receiving service shows <strong>Caller unverified</strong>.</li>
             <li>Choose <strong>Worker A asks for seven credits</strong>. Check the <strong>Caller</strong>, <strong>Signing key</strong>, and <strong>Verified authority chain</strong> in <strong>Receiving service</strong>. The six-credit limit denies the request. The ledger shows <strong>0 charge rows</strong> and <strong>10 credits available</strong>.</li>
             <li>Choose <strong>Worker A asks for six credits</strong>. The ledger shows <strong>1 charge row</strong> and <strong>4 credits available</strong>. Advance through Worker B’s request and the exact replay. The balance stays at four.</li>
-            <li>Choose <strong>Ask for the original receipt</strong>. Check that <strong>Outcome receipt</strong> says <strong>Verified</strong>, then open <strong>Inspect HTTP request and response</strong> under <strong>Agent requests</strong> to see the signed exchange.</li>
+            <li>Choose <strong>Ask for the original receipt</strong>. Check that <strong>Outcome receipt</strong> says <strong>Verified</strong> and the balance stays at four.</li>
             <li>Choose <strong>Revoke authority and try four credits</strong>. The service verifies the signature and denies the charge under current policy. The ledger still shows <strong>1 charge row</strong> and <strong>4 credits available</strong>.</li>
           </ol>
+          <p>Select any sent case under <strong>Agent requests</strong> to read its captured headers. Expand <strong>Inspect HTTP request and response</strong> for the raw evidence.</p>
         </details>
       </section>
 
@@ -63,6 +64,10 @@
           <div id="request-live" hidden>
             <h3 id="selected-request-title"></h3>
             <dl class="facts" id="request-summary"></dl>
+            <h4>Captured request headers</h4>
+            <p class="header-note" id="request-header-note" hidden></p>
+            <dl class="header-log" id="request-header-log"></dl>
+            <p class="header-note" id="comparison-jump" hidden><a href="#request-comparison">Compare the two six-credit requests</a></p>
             <details id="wire-evidence">
               <summary>Inspect HTTP request and response</summary>
               <pre id="wire-bytes" tabindex="0"></pre>
@@ -91,6 +96,50 @@
           </div>
         </section>
       </div>
+
+      <section class="panel comparison" id="request-comparison" aria-labelledby="comparison-title" hidden>
+        <h2 id="comparison-title">What a signed request adds</h2>
+        <p>For a protected route, the client signs its existing request and the receiving service checks the headers before allowing the application action. <a href="https://www.http6.org/examples/authority-demo/https-pilot-results.md">See the 12 HTTPS interoperability runs</a>.</p>
+        <div class="comparison-outcomes">
+          <div class="decision" data-tone="deny">
+            <h3>Unsigned six-credit request</h3>
+            <p id="comparison-unsigned-outcome"></p>
+          </div>
+          <div class="decision" data-tone="allow">
+            <h3>Signed six-credit request</h3>
+            <p id="comparison-signed-outcome"></p>
+          </div>
+        </div>
+        <p id="comparison-policy"></p>
+        <p>A valid signature identifies the signing key. The service applies grant limits, shared budget, replay protection, and revocation separately. A successful status lookup returns the existing receipt and leaves the ledger unchanged.</p>
+        <div class="comparison-fields">
+          <div>
+            <h3 id="comparison-request-title">Unchanged captured fields</h3>
+            <dl class="header-log" id="comparison-request"></dl>
+          </div>
+          <div>
+            <h3>Added captured headers</h3>
+            <dl class="header-log" id="comparison-headers"></dl>
+          </div>
+        </div>
+        <p class="digest-note"><strong>What Content-Digest checks.</strong> The value above contains the SHA-256 digest of the exact body bytes, Base64-encoded between colons. The receiver recomputes that digest and verifies the signature over the signed request fields. Changing the body requires a new digest and signature.</p>
+        <section class="copy-checks" aria-labelledby="copy-check-title">
+          <h3 id="copy-check-title">What happens if someone copies the request?</h3>
+          <div class="comparison-fields">
+            <div>
+              <h4>Live receiver replay</h4>
+              <p id="copy-replay-result"></p>
+            </div>
+            <div>
+              <h4>Browser integrity checks</h4>
+              <p>Check fixed copies of the captured charge in this browser. One changes the amount and one changes the destination.</p>
+              <button class="button secondary" type="button" id="check-copied-request">Check copied request locally</button>
+              <p id="copy-check-status" role="status" aria-live="polite" aria-atomic="true"></p>
+              <dl class="header-log" id="copy-check-results" hidden></dl>
+            </div>
+          </div>
+        </section>
+      </section>
     </main>
     <noscript><p class="frame status-message">Enable JavaScript to run the interactive demonstration in this browser.</p></noscript>
   </body>

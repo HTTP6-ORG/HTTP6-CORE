@@ -17,7 +17,7 @@ Start with Worker A’s signed request for seven credits. The receiver checks th
 
 ## Inspect and verify the evidence
 
-In the receiving-service panel, open the signed wire evidence and receiver checks to inspect the request, the resource response, and the decision reason. Reasons come from the operator trace. The signed HTTP6 responses keep the profile’s existing decision codes. A separate read-only SQLite observer supplies the committed charges and balances. The exact signed approval appears under the human approval and is linked by digest from the signed issuer root.
+In **Agent requests**, select a case to see its captured headers. After the six-credit charge, compare it with the unsigned case. Both use the same method, destination, content type, and body bytes. The browser can check a copy with a changed amount or destination locally. Select the live replay case to inspect the receiver’s one-use decision. Open **Inspect HTTP request and response** if you want the full signed exchange. In the receiving-service panel, open the receiver checks to inspect the decision reason. Reasons come from the operator trace. The signed HTTP6 responses keep the profile’s existing decision codes. A separate read-only SQLite observer supplies the committed charges and balances. The exact signed approval appears under the human approval and is linked by digest from the signed issuer root.
 
 After the final step, select **Download evidence** and verify the resulting JSON file. The source ZIP also includes a recorded `../evidence.json` to verify with the same command.
 

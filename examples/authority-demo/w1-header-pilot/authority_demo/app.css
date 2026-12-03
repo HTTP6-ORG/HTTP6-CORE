@@ -79,6 +79,7 @@ h3 { margin: 1.25rem 0 .6rem; font-size: 1rem; }
 .intro .run-guide { grid-column: 1 / -1; margin-top: 0; }
 .run-guide ol { max-width: 53rem; margin: .55rem 0 0; padding-inline-start: 1.35rem; font-size: .91rem; }
 .run-guide li + li { margin-block-start: .35rem; }
+.intro .run-guide p { margin-top: .55rem; font-size: .91rem; }
 
 .panels {
   display: grid;
@@ -129,6 +130,40 @@ h3 { margin: 1.25rem 0 .6rem; font-size: 1rem; }
 .case-list button:hover { background: #f4f7fb; }
 .case-list button[aria-pressed="true"] { background: #edf4fb; border-color: var(--blue); color: #0d406d; }
 .case-list .case-status { font-size: .78rem; font-weight: 650; white-space: nowrap; }
+
+#request-live h4 { margin: 1rem 0 .4rem; font-size: .93rem; }
+.header-note { margin: .45rem 0; color: var(--muted); font-size: .85rem; }
+.header-log { display: grid; gap: .4rem; margin: 0; }
+.header-log > div {
+  min-width: 0;
+  padding: .4rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  background: #f6f8fa;
+}
+.header-log dt { color: var(--muted); font-size: .85rem; font-weight: 650; }
+.header-log dd { margin: .12rem 0 0; }
+.header-log code { display: block; color: var(--ink); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.header-log [data-authority="true"] { border-color: var(--blue); background: #edf4fb; }
+.header-log [data-authority="true"] dt { color: var(--blue); }
+.header-log details { margin: 0; padding: 0; border: 0; }
+.header-log details[open] code { margin-top: .25rem; }
+.header-log dd span { display: block; color: var(--muted); font-size: .8rem; }
+.header-log dd code + span { margin-top: .25rem; }
+
+.comparison { margin-bottom: 2rem; }
+.comparison > p { margin: .65rem 0; font-size: .91rem; }
+.comparison-outcomes, .comparison-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.comparison-outcomes { margin-top: .75rem; }
+.comparison-outcomes .decision { margin: 0; }
+.comparison-fields h3 { margin: .45rem 0; }
+.comparison .digest-note { color: var(--muted); margin-block: .85rem 0; }
+.copy-checks { margin-top: 1rem; border-top: 1px solid var(--border); }
+.copy-checks h3 { margin: .8rem 0 .45rem; }
+.copy-checks h4 { margin: .25rem 0 .4rem; font-size: .93rem; }
+.copy-checks p { margin: 0 0 .5rem; font-size: .88rem; }
+.copy-checks #copy-check-status { margin-top: .5rem; }
+.copy-checks dd p { margin: .15rem 0 0; color: var(--ink); }
 
 .ledger {
   display: grid;
@@ -183,6 +218,6 @@ pre {
 }
 @media (max-width: 52rem) {
   .frame { width: min(100% - 1.75rem, 42rem); }
-  .panels { grid-template-columns: minmax(0, 1fr); }
+  .panels, .comparison-outcomes, .comparison-fields { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: minmax(7.1rem, .7fr) minmax(0, 1.3fr); }
 }

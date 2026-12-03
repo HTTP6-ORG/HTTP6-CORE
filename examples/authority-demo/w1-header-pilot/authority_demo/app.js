@@ -6,10 +6,12 @@ const advance = byId('advance-step');
 const download = byId('download-evidence');
 const list = byId('case-list');
 const announcement = byId('status-message');
+const checkCopy = byId('check-copied-request');
 const statePath = './api/state';
 const stepPath = './api/step';
 let current = { runId: null, events: [], next: null };
 let pending = false;
+let copyRunId = null;
 
 const outcomes = {
   COMMITTED: 'Charge committed',
@@ -19,6 +21,15 @@ const outcomes = {
   RECONCILED: 'Original outcome recovered',
   HELD: 'Request held',
   CONFLICT: 'Operation conflict',
+};
+
+const headerLabels = {
+  'http6-authority': 'HTTP6-Authority',
+  'content-type': 'Content-Type',
+  'content-length': 'Content-Length',
+  'content-digest': 'Content-Digest',
+  'signature-input': 'Signature-Input',
+  'signature': 'Signature',
 };
 
 function item(tag, text) {
@@ -57,11 +68,149 @@ function bodyText(value) {
   }
 }
 
-function bodyJSON(value) {
+function bodyJSON(text) {
   try {
-    return JSON.parse(bodyText(value));
+    return JSON.parse(text);
   } catch {
     return {};
+  }
+}
+
+function capturedHeaders(request) {
+  return new Map(Object.entries(request?.headers || {}).map(([name, values]) => [
+    name.toLowerCase(), Array.isArray(values) ? values : [values],
+  ]));
+}
+
+function headerRow(label) {
+  const row = item('div');
+  row.append(item('dt', label), item('dd'));
+  return row;
+}
+
+function renderHeaders(target, headers) {
+  const authority = headers.get('http6-authority');
+  const fields = [...headers].filter(([name]) => name !== 'http6-authority');
+  if (authority) fields.unshift(['http6-authority', authority]);
+  target.replaceChildren(...fields.map(([name, values]) => {
+    const label = Object.hasOwn(headerLabels, name) ? headerLabels[name] : name;
+    const row = headerRow(label);
+    if (name === 'http6-authority') row.dataset.authority = 'true';
+    const value = row.lastElementChild;
+    const text = values.join('\n');
+    if (name === 'signature' || name === 'signature-input') {
+      const details = item('details');
+      details.append(item('summary', `Show ${label} value`), item('code', text));
+      value.append(details);
+    } else {
+      value.append(item('code', text));
+    }
+    return row;
+  }));
+}
+
+function comparisonOutcome(event) {
+  const decision = [event.response?.status == null ? null : `HTTP ${event.response.status}`, event.audit?.decision]
+    .filter(Boolean).join(' · ');
+  const balance = event.effect?.after?.balance;
+  return [decision && `${decision}.`, summarizeEffect(event.effect),
+    balance == null ? null : `${balance} credits available.`].filter(Boolean).join(' ');
+}
+
+function renderReplay(events) {
+  const replay = events.find(event => event.step === 'replay');
+  byId('copy-replay-result').textContent = replay ? comparisonOutcome(replay)
+    : 'Choose Repeat Worker A’s exact request to see the receiving service’s decision.';
+  if (copyRunId === current.runId) return;
+  copyRunId = current.runId;
+  checkCopy.disabled = false;
+  byId('copy-check-status').textContent = '';
+  byId('copy-check-results').hidden = true;
+}
+
+function renderComparison(events) {
+  const unsigned = events.find(event => event.step === 'missing-proof');
+  const signed = events.find(event => event.step === 'commit');
+  const ready = Boolean(unsigned?.request && signed?.request);
+  byId('request-comparison').hidden = !ready;
+  byId('comparison-jump').hidden = !ready;
+  renderReplay(events);
+  if (!ready) return;
+
+  const first = unsigned.request;
+  const second = signed.request;
+  const before = capturedHeaders(first);
+  const after = capturedHeaders(second);
+  const fields = [
+    ['Method', first.method, second.method],
+    ['Exact destination', first.target, second.target],
+    ['Content-Type', before.get('content-type')?.join('\n'), after.get('content-type')?.join('\n')],
+    ['Exact JSON body', bodyText(first.body), bodyText(second.body), first.body === second.body],
+  ];
+  const sameRequest = fields.every(([, a, b, equal]) => equal ?? a === b);
+  byId('comparison-request-title').textContent = sameRequest ? 'Unchanged captured fields' : 'Captured request fields';
+  byId('comparison-request').replaceChildren(...fields.map(([label, a, b, equal]) => {
+    const row = headerRow(label);
+    const value = row.lastElementChild;
+    if (equal ?? a === b) {
+      value.append(item('code', a));
+    } else {
+      value.append(item('span', 'Unsigned request'), item('code', a),
+        item('span', 'Signed request'), item('code', b));
+    }
+    return row;
+  }));
+  renderHeaders(byId('comparison-headers'), new Map([...after].filter(([name]) => !before.has(name))));
+  byId('comparison-unsigned-outcome').textContent = comparisonOutcome(unsigned);
+  byId('comparison-signed-outcome').textContent = comparisonOutcome(signed);
+  byId('comparison-policy').textContent = unsigned.audit?.reason === 'missing-proof' &&
+    signed.audit?.decision === 'COMMITTED' && signed.audit?.authorityVerified
+    ? 'The receiving service required verified authority. It denied the unsigned request and committed the signed charge after checking the grant, current policy, and available credits.'
+    : 'The captured decisions and ledger observations show how the receiving service enforced its policy.';
+}
+
+async function tryCopiedRequest() {
+  const runId = current.runId;
+  const charge = current.events.find(event => event.step === 'commit');
+  if (!charge?.request || checkCopy.disabled) return;
+  const status = byId('copy-check-status');
+  const results = byId('copy-check-results');
+  checkCopy.disabled = true;
+  status.textContent = 'Checking the captured request in this browser.';
+  results.hidden = true;
+  try {
+    const { checkCapturedCopy } = await import('./copy-check.js');
+    const result = await checkCapturedCopy(charge.request);
+    if (runId !== current.runId) return;
+    if (result.status !== 'checked') {
+      status.textContent = result.status === 'unavailable'
+        ? 'Local signature verification requires a browser with Web Crypto Ed25519 support.'
+        : 'The captured charge could not be checked.';
+      return;
+    }
+    const { original, changedAmount, changedTarget } = result;
+    const rows = [
+      ['Original signed charge', original.body,
+        `Captured digest ${original.digestValid ? 'matches' : 'fails'}. Signature ${original.signatureValid ? 'verifies' : 'fails'}.`],
+      ['Copy with changed amount', changedAmount.body,
+        `Captured digest ${changedAmount.digestMatches ? 'matches' : 'fails'}. With a recomputed digest, the captured signature ${changedAmount.recomputedDigestSignatureValid ? 'verifies' : 'fails'}.`],
+      ['Copy with changed destination', changedTarget.target,
+        `The body stays the same. The captured signature ${changedTarget.signatureValid ? 'verifies' : 'fails'} for this destination.`],
+    ];
+    results.replaceChildren(...rows.map(([label, sample, message]) => {
+      const row = headerRow(label);
+      row.lastElementChild.append(item('code', sample), item('p', message));
+      return row;
+    }));
+    results.hidden = false;
+    status.textContent = result.passed ? 'Local integrity checks passed.' : 'The local checks returned an unexpected result.';
+  } catch {
+    if (runId === current.runId) status.textContent = 'The local integrity checker could not load. Try again.';
+  } finally {
+    if (runId === current.runId) {
+      checkCopy.disabled = false;
+      if (document.activeElement === document.body) checkCopy.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -179,12 +328,12 @@ function renderEvent(event) {
 
   const { request, response, effect, evidence, transport, verification = {}, audit = {} } = event;
   const { intent, caller, decision } = audit;
-  const body = bodyJSON(request?.body);
+  const requestBody = bodyText(request?.body);
+  const body = bodyJSON(requestBody);
   const isLookup = request?.target?.endsWith('/w1/status');
   const displayAction = isLookup ? 'Status inquiry' : intent?.action || 'Charge';
-  const header = Object.entries(request?.headers || {})
-    .find(([name]) => name.toLowerCase() === 'http6-authority')?.[1];
-  const authority = Array.isArray(header) ? header.join(', ') : header;
+  const headers = capturedHeaders(request);
+  const authority = headers.get('http6-authority')?.join(', ');
   const operation = evidence?.operation ?? intent?.operation ?? intent?.op ?? audit.operation ?? body?.op
     ?? authority?.match(/\bop="([^"]+)"/)?.[1];
   const record = evidence?.record ?? intent?.record ?? audit.record ?? body?.record
@@ -197,12 +346,18 @@ function renderEvent(event) {
     ['Destination', [request?.method, request?.target].filter(Boolean).join(' ')],
     ['Project', intent?.project],
     [isLookup ? 'Credits in original request' : 'Requested credits', amount],
+    ['JSON payload', isLookup ? null : requestBody],
     ['Operation ID', operation],
     ['Record ID', record],
-    ['HTTP6-Authority', authority],
   ]);
+  renderHeaders(byId('request-header-log'), headers);
+  const headerNote = byId('request-header-note');
+  headerNote.hidden = Boolean(authority);
+  headerNote.textContent = isLookup && audit.authenticated
+    ? 'The status inquiry carries its W1 authority evidence in the signed body.'
+    : 'HTTP6-Authority absent in the captured request.';
   byId('wire-bytes').textContent = JSON.stringify({
-    request: { ...request, bodyText: bodyText(request?.body) },
+    request: { ...request, bodyText: requestBody },
     response: { ...response, bodyText: bodyText(response?.body) },
   }, null, 2);
 
@@ -240,6 +395,7 @@ function render(state) {
   current = state;
   renderApproval(state.approval, state.approvalEvidence);
   renderLedger(state.ledger);
+  renderComparison(state.events);
   list.replaceChildren(...state.events.map((event, index) => {
     const row = item('li');
     const button = item('button');
@@ -313,4 +469,5 @@ async function update(path, method = 'GET') {
 
 load.addEventListener('click', () => update('./api/run', 'POST'));
 advance.addEventListener('click', () => update(stepPath, 'POST'));
+checkCopy.addEventListener('click', tryCopiedRequest);
 update(statePath);
