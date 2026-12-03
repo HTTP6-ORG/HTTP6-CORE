@@ -1,0 +1,98 @@
+{
+  "profile": "http6-w1-header-00",
+  "vectorId": "charge-6",
+  "description": "Public synthetic wire fixture. Body ASCII strings represent the exact sent octets. Signature bases contain LF between lines and no final LF.",
+  "verifyAt": 1800000000,
+  "keys": {
+    "a1": {
+      "crv": "Ed25519",
+      "kty": "OKP",
+      "publicKeyBase64url": "zmxLt9SToolpg5LZY3GybbvxREIfApiZEW4Y9ePA48E",
+      "publicKeyHex": "ce6c4bb7d493a289698392d96371b26dbbf144421f029899116e18f5e3c0e3c1",
+      "privateTestSeedBase64url": "GvR-nCNFynWIAT0EodannaMbl1Wl2UB7PgEQ0sfsbGQ",
+      "privateTestSeedHex": "1af47e9c2345ca7588013d04a1d6a79da31b9755a5d9407b3e0110d2c7ec6c64"
+    },
+    "resource": {
+      "crv": "Ed25519",
+      "kty": "OKP",
+      "publicKeyBase64url": "hsjbxsY5A_Q9fXbRx6kRzu9v84ijVGe3NC9DBRmszQg",
+      "publicKeyHex": "86c8dbc6c63903f43d7d76d1c7a911ceef6ff388a35467b7342f430519accd08",
+      "privateTestSeedBase64url": "EUrvevkD7kc9njxbswQfcVVLzqoHFxqIc1guVabqKf8",
+      "privateTestSeedHex": "114aef7af903ee473d9e3c5bb3041f71554bceaa07171a8873582e55a6ea29ff"
+    }
+  },
+  "context": {
+    "ctx": "ctx-a",
+    "authorizedKeyId": "a1",
+    "record": "rec-918c",
+    "op": "op-7841"
+  },
+  "request": {
+    "method": "POST",
+    "target": "https://compute.example/charge",
+    "headers": {
+      "content-type": "application/json",
+      "content-digest": "sha-256=:40fGJZl9AbsHayxSEQ0Q1k5tly5FHQmKrJJ/RctQD7M=:",
+      "signature-input": "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\"",
+      "signature": "w1=:MM/H08/ksW393s4ZPPWEpy88kRLp0HOTG8M2gYT/V12/AR+jiaDXF+97lQ52KAF4ylRmTyCDQWstHX8VWHQ3Ag==:",
+      "http6-authority": "ctx=\"ctx-a\", record=\"rec-918c\", op=\"op-7841\""
+    },
+    "bodyAscii": "{ \"units\" : 6 }",
+    "bodyBase64": "eyAidW5pdHMiIDogNiB9",
+    "bodyLength": 15,
+    "bodySha256Hex": "e347c625997d01bb076b2c52110d10d64e6d972e451d098aac927f45cb500fb3",
+    "signatureBaseAscii": "\"@method\": POST\n\"@target-uri\": https://compute.example/charge\n\"content-type\": application/json\n\"content-digest\": sha-256=:40fGJZl9AbsHayxSEQ0Q1k5tly5FHQmKrJJ/RctQD7M=:\n\"http6-authority\";sf: ctx=\"ctx-a\", record=\"rec-918c\", op=\"op-7841\"\n\"@signature-params\": (\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\"",
+    "signatureBase64": "MM/H08/ksW393s4ZPPWEpy88kRLp0HOTG8M2gYT/V12/AR+jiaDXF+97lQ52KAF4ylRmTyCDQWstHX8VWHQ3Ag=="
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "content-digest": "sha-256=:Fz7FRzUJaIR6lcoGYHUB0x69FvOQHRpIQH6vc63uRHo=:",
+      "signature-input": "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\"",
+      "signature": "w1=:seTYmchQmqv1c54nz6Uo4VD35roLi0WZ8uZ9gBUqJstiFBDHJiCZh5gb9wR1hXgPdePxQ16DmZOpupcfHeDLAA==:",
+      "cache-control": "private, no-store"
+    },
+    "bodyAscii": "{\"charged\":6}",
+    "bodyBase64": "eyJjaGFyZ2VkIjo2fQ==",
+    "bodyLength": 13,
+    "bodySha256Hex": "173ec547350968847a95ca06607501d31ebd16f3901d1a48407eaf73adee447a",
+    "signatureBaseAscii": "\"@status\": 200\n\"content-type\": application/json\n\"content-digest\": sha-256=:Fz7FRzUJaIR6lcoGYHUB0x69FvOQHRpIQH6vc63uRHo=:\n\"@method\";req: POST\n\"@target-uri\";req: https://compute.example/charge\n\"content-digest\";req: sha-256=:40fGJZl9AbsHayxSEQ0Q1k5tly5FHQmKrJJ/RctQD7M=:\n\"http6-authority\";req;sf: ctx=\"ctx-a\", record=\"rec-918c\", op=\"op-7841\"\n\"signature-input\";req;sf: w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\"\n\"@signature-params\": (\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\"",
+    "signatureBase64": "seTYmchQmqv1c54nz6Uo4VD35roLi0WZ8uZ9gBUqJstiFBDHJiCZh5gb9wR1hXgPdePxQ16DmZOpupcfHeDLAA=="
+  },
+  "mutations": [
+    {
+      "id": "authority-field-stripped",
+      "message": "request",
+      "removeHeader": "http6-authority",
+      "expectedReject": "required signed authority field absent"
+    },
+    {
+      "id": "authority-operation-changed",
+      "message": "request",
+      "replaceHeader": {
+        "name": "http6-authority",
+        "value": "ctx=\"ctx-a\", record=\"rec-918c\", op=\"op-7842\""
+      },
+      "expectedReject": "request signature mismatch"
+    },
+    {
+      "id": "body-reserialized",
+      "message": "request",
+      "replaceBodyAscii": "{\"units\":6}",
+      "expectedReject": "content digest mismatch before parsing the operation"
+    },
+    {
+      "id": "request-expired",
+      "message": "request",
+      "verifyAt": 1800000030,
+      "expectedReject": "request expiry is exclusive"
+    },
+    {
+      "id": "response-status-changed",
+      "message": "response",
+      "replaceStatus": 201,
+      "expectedReject": "response signature mismatch"
+    }
+  ]
+}

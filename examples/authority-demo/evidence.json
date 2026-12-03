@@ -1,0 +1,858 @@
+{
+  "profile": "http6-w1-header-00",
+  "runId": "77af5b02295243a49aeb0b58eb678d00",
+  "clock": 1800000000,
+  "approval": {
+    "project": "p7",
+    "service": "https://compute.example",
+    "purpose": "simulation",
+    "account": "lab",
+    "budget": "pool-p7",
+    "limit": 10,
+    "root": "r1",
+    "subject": "operator",
+    "issuer": "admission",
+    "workers": [
+      {
+        "holder": "agent-a",
+        "key": "a1",
+        "generation": 1,
+        "grant": "g-a",
+        "per": 6,
+        "actions": [
+          "charge",
+          "lookup"
+        ]
+      },
+      {
+        "holder": "agent-b",
+        "key": "b1",
+        "generation": 1,
+        "grant": "g-b",
+        "per": 6,
+        "actions": [
+          "charge",
+          "lookup"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "step": "missing-proof",
+      "title": "Send a request without proof",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ]
+        },
+        "body": "eyJ1bml0cyI6Nn0="
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-length": [
+            "28"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJlcnJvciI6InJlcXVlc3QgcmVqZWN0ZWQifQ=="
+      },
+      "audit": {
+        "authenticated": false,
+        "authorityVerified": false,
+        "caller": null,
+        "decision": "DENIED",
+        "reason": "missing-proof",
+        "details": {}
+      },
+      "effect": {
+        "before": {
+          "balance": 10,
+          "charged": 0,
+          "count": 0,
+          "charges": [],
+          "revoked": false
+        },
+        "after": {
+          "balance": 10,
+          "charged": 0,
+          "count": 0,
+          "charges": [],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": false,
+        "receipt": false
+      },
+      "evidence": {},
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "over-limit",
+      "title": "Worker A asks for seven credits",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:NyAkL/jyIdDv9I5lZs/y97whb+yoyXRDu9ZBTGoLMg8=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "signature": [
+            "w1=:GGrMevwkClmJ6ZpeOyeCeswzkqb+NpyIShtDJuuZd2sTz6Wio+7M4y2ukEghzckSICcuo7s2NjHq8ivckabUAg==:"
+          ],
+          "http6-authority": [
+            "ctx=\"ctx-a\", record=\"record-over-limit\", op=\"over-limit-a\""
+          ]
+        },
+        "body": "eyJ1bml0cyI6N30="
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:rSEIuUNz1VA0kF9rjEeYHeupsoxpE62Yr4IRZnJ6OFk=:"
+          ],
+          "content-length": [
+            "18"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:kmAlFEJt4Aic+pGBte+gqeV4p0Yxf3PS1RMWgALfpYdaB8pJYMg+TXYDU4sbCD41Y2PnFXXb8J1/VoU9KgUdAQ==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJlcnJvciI6ImRlbmllZCJ9"
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-a",
+          "key": "a1",
+          "generation": 1,
+          "context": "ctx-a",
+          "grant": "g-a",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "DENIED",
+        "reason": "per-operation-limit",
+        "details": {
+          "limit": 6,
+          "requested": 7
+        },
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 7
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 10,
+          "charged": 0,
+          "count": 0,
+          "charges": [],
+          "revoked": false
+        },
+        "after": {
+          "balance": 10,
+          "charged": 0,
+          "count": 0,
+          "charges": [],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": false
+      },
+      "evidence": {
+        "record": "record-over-limit",
+        "operation": "over-limit-a"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "commit",
+      "title": "Worker A asks for six credits",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:g1mlp1W5JzxW7nZW/NcKxM5UG5BsnB8JirY8Ik0bTQQ=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "signature": [
+            "w1=:KA8tOmeDifi5UjXb0SwSm3GlNowbsQQjDCT1A7LsnLZEILvx0M8/0b/poPED5qic0z3Xmy0CONZGdEGPOfaVBQ==:"
+          ],
+          "http6-authority": [
+            "ctx=\"ctx-a\", record=\"record-charge-a\", op=\"charge-a\""
+          ]
+        },
+        "body": "eyJ1bml0cyI6Nn0="
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:Fz7FRzUJaIR6lcoGYHUB0x69FvOQHRpIQH6vc63uRHo=:"
+          ],
+          "content-length": [
+            "13"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:x3pKWL4o8UsWbPEi7oxlftBsexS6nqx7jSZ8PidiSvc4e+P9rA0B/QZrGrcKT9evGY7sOwr9w+kezamSZF9HAg==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJjaGFyZ2VkIjo2fQ=="
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-a",
+          "key": "a1",
+          "generation": 1,
+          "context": "ctx-a",
+          "grant": "g-a",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "COMMITTED",
+        "reason": "committed",
+        "details": {
+          "limit": 10,
+          "requested": 6,
+          "available": 4
+        },
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 6
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 10,
+          "charged": 0,
+          "count": 0,
+          "charges": [],
+          "revoked": false
+        },
+        "after": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": true
+      },
+      "evidence": {
+        "record": "record-charge-a",
+        "operation": "charge-a",
+        "originalReceipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "shared-budget",
+      "title": "Worker B asks for six credits",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:g1mlp1W5JzxW7nZW/NcKxM5UG5BsnB8JirY8Ik0bTQQ=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"b1\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "signature": [
+            "w1=:CuyKp/rT0BOZ2+sCHyFHHpNb/zpfVblSoDp8y84m7zBvW3vvqGedhemPqzky6ZAy4lBWIe4ODJsa0jJeIDYzDQ==:"
+          ],
+          "http6-authority": [
+            "ctx=\"ctx-b\", record=\"record-charge-b\", op=\"charge-b\""
+          ]
+        },
+        "body": "eyJ1bml0cyI6Nn0="
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:ftQDcllPYMhQcxuzM3612tEyFo2cQIoirEb1jcEnQoc=:"
+          ],
+          "content-length": [
+            "18"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:P5/LuGB2rNAgNlR97Tg8TWME6ELZhxSe3gY1yBKb3EBgkgUHuvWTGCeHzIoZdYIv1QY5xMATb81OuP3W4yqVAQ==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJlcnJvciI6ImJ1ZGdldCJ9"
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-b",
+          "key": "b1",
+          "generation": 1,
+          "context": "ctx-b",
+          "grant": "g-b",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "BUDGET",
+        "reason": "shared-budget",
+        "details": {
+          "limit": 10,
+          "requested": 6,
+          "available": 4
+        },
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 6
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        },
+        "after": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": false
+      },
+      "evidence": {
+        "record": "record-charge-b",
+        "operation": "charge-b"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "replay",
+      "title": "Repeat Worker A\u2019s exact request",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:g1mlp1W5JzxW7nZW/NcKxM5UG5BsnB8JirY8Ik0bTQQ=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "signature": [
+            "w1=:KA8tOmeDifi5UjXb0SwSm3GlNowbsQQjDCT1A7LsnLZEILvx0M8/0b/poPED5qic0z3Xmy0CONZGdEGPOfaVBQ==:"
+          ],
+          "http6-authority": [
+            "ctx=\"ctx-a\", record=\"record-charge-a\", op=\"charge-a\""
+          ]
+        },
+        "body": "eyJ1bml0cyI6Nn0="
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:M6EQflzUNtCEvAACSDyqCqbA0wh03cwQFXB6V008f6M=:"
+          ],
+          "content-length": [
+            "18"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:EEOiArINS4Lxg5qlxmwVJH8rHfSeGObKLGC07bzLmDBjQ2HvdA+uDGExmuhE2FJopJbt8nejMMBJI91WGGSvCA==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJlcnJvciI6InJlcGxheSJ9"
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-a",
+          "key": "a1",
+          "generation": 1,
+          "context": "ctx-a",
+          "grant": "g-a",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "REPLAY",
+        "reason": "replay",
+        "details": {},
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 6
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        },
+        "after": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": false
+      },
+      "evidence": {
+        "record": "record-charge-a",
+        "operation": "charge-a"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "status",
+      "title": "Ask for the original receipt",
+      "request": {
+        "target": "https://compute.example/w1/status",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:bYLiAr53SXQ2+sc9wjG9tjbKnlMUDLRt5dINwwUz7kg=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\");created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-00\""
+          ],
+          "signature": [
+            "w1=:BCu2K392vbqVhe1SDjhOA4eRCSP6imjO2euz0vIeRJ5LWI2B+JrUu34NjQC5HaW+9nMFBU60FuW5z92YS6FgDQ==:"
+          ],
+          "content-length": [
+            "2150"
+          ]
+        },
+        "body": "eyJhcHByYWlzYWwiOiJleUpoYkdjaU9pSkZaREkxTlRFNUlpd2lhMmxrSWpvaVlYQndjbUZwYzJWeUlpd2lkSGx3SWpvaWFIUjBjRFl0ZHpFcmFuZHpJbjAuZXlKbGVIQWlPakU0TURBd01EQXhNakFzSW1kbGJpSTZNU3dpYUc5c1pHVnlJam9pWVdkbGJuUXRZU0lzSW10bGVTSTZJbUV4SWl3aWEybHVaQ0k2SW1Gd2NISmhhWE5oYkNJc0ltNWlaaUk2TVRjNU9UazVPVGs1TlN3aWNDSTZJbWgwZEhBMkxYY3hMVEF3SWl3aWNHOXNhV041SWpvaWNuVnVkR2x0WlMweElpd2ljMlZ5ZG1salpTSTZJbWgwZEhCek9pOHZZMjl0Y0hWMFpTNWxlR0Z0Y0d4bEluMC5CZlVPQWRUYlhkaUZTWmtwWjJIMFBDazhaT1VnTFVrcXZ2ZkUzUUdtdlpBM1pvbEFZcVhZTkxzNkxVUnVGaHJLemxUODlORjNZNG8wTldkbnJkWkZDUSIsImNoYWluIjpbImV5SmhiR2NpT2lKRlpESTFOVEU1SWl3aWEybGtJam9pWVdSdGFYTnphVzl1SWl3aWRIbHdJam9pYUhSMGNEWXRkekVyYW5kekluMC5leUpoY0hCeWIzWmhiRWhoYzJnaU9pSTVNbU5oTjJRNE0yWXdNamc1TVRaaE9UY3hZVEExTldKaU4yTmhZV05tTmpOak56a3dOMk01WXpka09XUTVZakJoWXpCbU1XWXpPVEpoT1RjMVlqUXhJaXdpWTJoaGJHeGxibWRsSWpvaVkyaGhiR3hsYm1kbExURWlMQ0pyYVc1a0lqb2ljbTl2ZENJc0luQWlPaUpvZEhSd05pMTNNUzB3TUNJc0luTjFZbXBsWTNRaU9pSnZjR1Z5WVhSdmNpSXNJblJsY20xeklqcDdJbUZqWTI5MWJuUWlPaUpzWVdJaUxDSmhZM1JwYjI1eklqcGJJbU5vWVhKblpTSXNJbXh2YjJ0MWNDSmRMQ0ppZFdSblpYUWlPaUp3YjI5c0xYQTNJaXdpWkdWd2RHZ2lPakVzSW1Wd2IyTm9Jam94TENKbGVIQWlPakU0TURBd01EQXpNREFzSW1kbGJpSTZNU3dpYUc5c1pHVnlJam9pY0d4aGJtNWxjaUlzSW1sa0lqb2ljakVpTENKclpYa2lPaUp5YjI5ME1TSXNJbXhwYldsMElqb3hNQ3dpYm1KbUlqb3hOems1T1RrNU9Ua3dMQ0p3WVhKbGJuUWlPaUlpTENKd1pYSWlPakV3TENKd2IyeHBZM2tpT2lKamNtVmthWFJ6TFRFaUxDSndjbTlxWldOMElqb2ljRGNpTENKd2RYSndiM05sSWpvaWMybHRkV3hoZEdsdmJpSXNJbkp2YjNRaU9pSnlNU0lzSW5ObGNuWnBZMlVpT2lKb2RIUndjem92TDJOdmJYQjFkR1V1WlhoaGJYQnNaU0lzSW5OMWNuWnBkbVVpT25SeWRXVjlmUS5aYzlZN1JQRm5keXNyLUVlS1pkc2RKYVppMVlSYzh2SUZjWmRMc0tnV25SZ3BPN2hqSG5PT0p4TGl2aGxCWXBNaGU3RTE4VGhzZ053MGkyek9sMUNDdyIsImV5SmhiR2NpT2lKRlpESTFOVEU1SWl3aWEybGtJam9pWkdWc1pXZGhkRzl5SWl3aWRIbHdJam9pYUhSMGNEWXRkekVyYW5kekluMC5leUpyYVc1a0lqb2laM0poYm5RaUxDSndJam9pYUhSMGNEWXRkekV0TURBaUxDSjBaWEp0Y3lJNmV5SmhZMk52ZFc1MElqb2liR0ZpSWl3aVlXTjBhVzl1Y3lJNld5SmphR0Z5WjJVaUxDSnNiMjlyZFhBaVhTd2lZblZrWjJWMElqb2ljRzl2YkMxd055SXNJbVJsY0hSb0lqb3dMQ0psY0c5amFDSTZNU3dpWlhod0lqb3hPREF3TURBd01qUXdMQ0puWlc0aU9qRXNJbWh2YkdSbGNpSTZJbUZuWlc1MExXRWlMQ0pwWkNJNkltY3RZU0lzSW10bGVTSTZJbUV4SWl3aWJHbHRhWFFpT2pFd0xDSnVZbVlpT2pFM09UazVPVGs1T1RVc0luQmhjbVZ1ZENJNkluSXhJaXdpY0dWeUlqbzJMQ0p3YjJ4cFkza2lPaUpqY21Wa2FYUnpMVEVpTENKd2NtOXFaV04wSWpvaWNEY2lMQ0p3ZFhKd2IzTmxJam9pYzJsdGRXeGhkR2x2YmlJc0luSnZiM1FpT2lKeU1TSXNJbk5sY25acFkyVWlPaUpvZEhSd2N6b3ZMMk52YlhCMWRHVXVaWGhoYlhCc1pTSXNJbk4xY25acGRtVWlPblJ5ZFdWOWZRLjBaSjM4Y1VwbXd3N1lNd3lMR3Y1NFU2bDhuS2tsRGR1Tk4wbHI5SGdxNzR4VFc2VUxjTUMwQkR2MGwtbE5aQy11NlVXY3pPcWxlZjBYTnFFY044U0NRIl0sImdlbiI6MSwiaG9sZGVyIjoiYWdlbnQtYSIsImludGVudCI6eyJhY2NvdW50IjoibGFiIiwiYWN0aW9uIjoiY2hhcmdlIiwicHJvamVjdCI6InA3IiwicHVycG9zZSI6InNpbXVsYXRpb24iLCJyb290IjoicjEiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0sImtleSI6ImExIiwibW9kZSI6Imxvb2t1cCIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJyZWNvcmQiOiJyZWNvcmQtc3RhdHVzIn0="
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:l9QFB7nhyLGHl5s80zJ3G8+tBR3lvqRmeXGczY5xly4=:"
+          ],
+          "content-length": [
+            "811"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:TYX28rR+aY9/mDjANY7GhgQw8GCzynILNU1Xt+ulJtdmaIu3Y4MHv1dao6Owo5iFA5NTj1x7OuOh06tbSxR2AQ==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJjb2RlIjoiUkVDT05DSUxFRCIsImV2aWRlbmNlIjoiZXlKaGJHY2lPaUpGWkRJMU5URTVJaXdpYTJsa0lqb2ljbVZ6YjNWeVkyVWlMQ0owZVhBaU9pSm9kSFJ3TmkxM01TdHFkM01pZlEuZXlKaFkyTnZkVzUwSWpvaWJHRmlJaXdpWVhRaU9qRTRNREF3TURBd01EQXNJbVZ3YjJOb0lqb3hMQ0pvYjJ4a1pYSWlPaUpoWjJWdWRDMWhJaXdpYVc1MFpXNTBTR0Z6YUNJNkltVm1PVGxtWlRZMk1UVTFPRGRtWWpSak9EUTROVFJoTVdOa1pUTXhaall6TXpOa09HVXdZVFJsWW1KalpXSXlNVE13TkROa01tWXlZalJrTlRnNE16WWlMQ0pyYVc1a0lqb2liM1YwWTI5dFpTSXNJbTl3SWpvaVkyaGhjbWRsTFdFaUxDSndJam9pYUhSMGNEWXRkekV0TURBaUxDSndaWEp0YVhRaU9pSndaWEp0YVhRdE5XSTBORFUzT1RNNU1qbGxaR1EyWkRaaE16SXdNMkpsWTJaaE16Y3hOek1pTENKd2NtOXFaV04wSWpvaWNEY2lMQ0p5YjI5MElqb2ljakVpTENKeWIzY2lPaUp5YjNjdE5XSTBORFUzT1RNNU1qbGxaR1EyWkRaaE16SXdNMkpsWTJaaE16Y3hOek1pTENKelpYSjJhV05sSWpvaWFIUjBjSE02THk5amIyMXdkWFJsTG1WNFlXMXdiR1VpTENKMWJtbDBjeUk2Tm4wLmZZbkhkd0V5NGFhZklPZnlzaDNkcm9xdnhGUXNlMzlPZHI3M1FMY3drZ0Z2RW9qVmNLRFN2cWxIMnR3amZqNmc2X1k4T1RVWEZ1eDBreVdpV0hnWURRIiwib3AiOiJjaGFyZ2UtYSIsInAiOiJodHRwNi13MS0wMCIsInJlY2lwaWVudCI6ImExIiwicmVxdWVzdFJlZiI6ImY2NTg1ZGUzNTliYWM4YzhkZmU1YTdmZTBlNDlhYzEyOTk5NDk1Nzc0NWM4Y2MxODEzNmExMGFjOTNhMjc5ODcifQ=="
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-a",
+          "key": "a1",
+          "generation": 1,
+          "context": null,
+          "grant": "g-a",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "RECONCILED",
+        "reason": "outcome-recovered",
+        "details": {},
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 6
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        },
+        "after": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": false
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": true
+      },
+      "evidence": {
+        "originalReceipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ",
+        "requestRef": "f6585de359bac8c8dfe5a7fe0e49ac129994957745c8cc18136a10ac93a27987",
+        "record": "record-status",
+        "operation": "charge-a"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    },
+    {
+      "step": "revoked",
+      "title": "Revoke authority and try four credits",
+      "request": {
+        "target": "https://compute.example/charge",
+        "method": "POST",
+        "headers": {
+          "content-type": [
+            "application/json"
+          ],
+          "content-digest": [
+            "sha-256=:nho/tRKXN+jXHrqFojB8pyMy/DT3BFIEdpzJHE3VZJQ=:"
+          ],
+          "signature-input": [
+            "w1=(\"@method\" \"@target-uri\" \"content-type\" \"content-digest\" \"http6-authority\";sf);created=1800000000;expires=1800000030;keyid=\"a1\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "signature": [
+            "w1=:VVnw28ssLB6tchG3sVz2s5K/619WipcWMGOs7QxkUMpLsedI+dpzVZQqgOjX69X3PVb14L/FdhGMZUL7oLgBCg==:"
+          ],
+          "http6-authority": [
+            "ctx=\"ctx-a\", record=\"record-revoked\", op=\"revoked-a\""
+          ]
+        },
+        "body": "eyJ1bml0cyI6NH0="
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "cache-control": [
+            "private, no-store"
+          ],
+          "content-digest": [
+            "sha-256=:rSEIuUNz1VA0kF9rjEeYHeupsoxpE62Yr4IRZnJ6OFk=:"
+          ],
+          "content-length": [
+            "18"
+          ],
+          "content-type": [
+            "application/json"
+          ],
+          "signature": [
+            "w1=:+LsuynlsjkWnppB/b4nW4nPt6Gn+FjfA/UAtJ8mxFRv9JUssfXPmwQgzmlmIe/HZr6cZqgvVhVbCejs6llJsBw==:"
+          ],
+          "signature-input": [
+            "w1=(\"@status\" \"content-type\" \"content-digest\" \"@method\";req \"@target-uri\";req \"content-digest\";req \"http6-authority\";req;sf \"signature-input\";req;sf);created=1800000000;expires=1800000030;keyid=\"resource\";alg=\"ed25519\";tag=\"http6-w1-header-00\""
+          ],
+          "date": [
+            "Thu, 03 Dec 2026 09:25:27 GMT"
+          ]
+        },
+        "body": "eyJlcnJvciI6ImRlbmllZCJ9"
+      },
+      "audit": {
+        "authenticated": true,
+        "authorityVerified": true,
+        "caller": {
+          "holder": "agent-a",
+          "key": "a1",
+          "generation": 1,
+          "context": "ctx-a",
+          "grant": "g-a",
+          "root": "r1",
+          "issuer": "admission"
+        },
+        "decision": "DENIED",
+        "reason": "revoked",
+        "details": {},
+        "intent": {
+          "root": "r1",
+          "service": "https://compute.example",
+          "account": "lab",
+          "project": "p7",
+          "purpose": "simulation",
+          "action": "charge",
+          "units": 4
+        }
+      },
+      "effect": {
+        "before": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": true
+        },
+        "after": {
+          "balance": 4,
+          "charged": 6,
+          "count": 1,
+          "charges": [
+            {
+              "operation": "charge-a",
+              "units": 6,
+              "holder": "agent-a",
+              "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+            }
+          ],
+          "revoked": true
+        }
+      },
+      "verification": {
+        "response": true,
+        "receipt": false
+      },
+      "evidence": {
+        "record": "record-revoked",
+        "operation": "revoked-a"
+      },
+      "transport": {
+        "tls": "TLSv1.3",
+        "http": "1.1"
+      }
+    }
+  ],
+  "ledger": {
+    "balance": 4,
+    "charged": 6,
+    "count": 1,
+    "charges": [
+      {
+        "operation": "charge-a",
+        "units": 6,
+        "holder": "agent-a",
+        "receipt": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2UiLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJhY2NvdW50IjoibGFiIiwiYXQiOjE4MDAwMDAwMDAsImVwb2NoIjoxLCJob2xkZXIiOiJhZ2VudC1hIiwiaW50ZW50SGFzaCI6ImVmOTlmZTY2MTU1ODdmYjRjODQ4NTRhMWNkZTMxZjYzMzNkOGUwYTRlYmJjZWIyMTMwNDNkMmYyYjRkNTg4MzYiLCJraW5kIjoib3V0Y29tZSIsIm9wIjoiY2hhcmdlLWEiLCJwIjoiaHR0cDYtdzEtMDAiLCJwZXJtaXQiOiJwZXJtaXQtNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJwcm9qZWN0IjoicDciLCJyb290IjoicjEiLCJyb3ciOiJyb3ctNWI0NDU3OTM5MjllZGQ2ZDZhMzIwM2JlY2ZhMzcxNzMiLCJzZXJ2aWNlIjoiaHR0cHM6Ly9jb21wdXRlLmV4YW1wbGUiLCJ1bml0cyI6Nn0.fYnHdwEy4aafIOfysh3droqvxFQse39Odr73QLcwkgFvEojVcKDSvqlH2twjfj6g6_Y8OTUXFux0kyWiWHgYDQ"
+      }
+    ],
+    "revoked": true
+  },
+  "complete": true,
+  "next": null,
+  "signedApproval": {
+    "approval": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiaHVtYW4iLCJ0eXAiOiJodHRwNi13MStqd3MifQ.eyJjaGFsbGVuZ2UiOiJjaGFsbGVuZ2UtMSIsImtpbmQiOiJhcHByb3ZhbCIsInAiOiJodHRwNi13MS0wMCIsInN1YmplY3QiOiJvcGVyYXRvciIsInRlcm1zIjp7ImFjY291bnQiOiJsYWIiLCJhY3Rpb25zIjpbImNoYXJnZSIsImxvb2t1cCJdLCJidWRnZXQiOiJwb29sLXA3IiwiZGVwdGgiOjEsImVwb2NoIjoxLCJleHAiOjE4MDAwMDAzMDAsImdlbiI6MSwiaG9sZGVyIjoicGxhbm5lciIsImlkIjoicjEiLCJrZXkiOiJyb290MSIsImxpbWl0IjoxMCwibmJmIjoxNzk5OTk5OTkwLCJwYXJlbnQiOiIiLCJwZXIiOjEwLCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.BwlcM3Rmc4S-yNUQ_lrBPm0LyDPFHqNgZ-ECGUVIrzRCJbZEQEdULMpj_Vhwyehci24o3Ggtr7Melch3td6SAQ",
+    "root": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWRtaXNzaW9uIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJhcHByb3ZhbEhhc2giOiI5MmNhN2Q4M2YwMjg5MTZhOTcxYTA1NWJiN2NhYWNmNjNjNzkwN2M5YzdkOWQ5YjBhYzBmMWYzOTJhOTc1YjQxIiwiY2hhbGxlbmdlIjoiY2hhbGxlbmdlLTEiLCJraW5kIjoicm9vdCIsInAiOiJodHRwNi13MS0wMCIsInN1YmplY3QiOiJvcGVyYXRvciIsInRlcm1zIjp7ImFjY291bnQiOiJsYWIiLCJhY3Rpb25zIjpbImNoYXJnZSIsImxvb2t1cCJdLCJidWRnZXQiOiJwb29sLXA3IiwiZGVwdGgiOjEsImVwb2NoIjoxLCJleHAiOjE4MDAwMDAzMDAsImdlbiI6MSwiaG9sZGVyIjoicGxhbm5lciIsImlkIjoicjEiLCJrZXkiOiJyb290MSIsImxpbWl0IjoxMCwibmJmIjoxNzk5OTk5OTkwLCJwYXJlbnQiOiIiLCJwZXIiOjEwLCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.Zc9Y7RPFndysr-EeKZdsdJaZi1YRc8vIFcZdLsKgWnRgpO7hjHnOOJxLivhlBYpMhe7E18ThsgNw0i2zOl1CCw",
+    "contexts": {
+      "ctx-a": {
+        "appraisal": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXBwcmFpc2VyIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJleHAiOjE4MDAwMDAxMjAsImdlbiI6MSwiaG9sZGVyIjoiYWdlbnQtYSIsImtleSI6ImExIiwia2luZCI6ImFwcHJhaXNhbCIsIm5iZiI6MTc5OTk5OTk5NSwicCI6Imh0dHA2LXcxLTAwIiwicG9saWN5IjoicnVudGltZS0xIiwic2VydmljZSI6Imh0dHBzOi8vY29tcHV0ZS5leGFtcGxlIn0.BfUOAdTbXdiFSZkpZ2H0PCk8ZOUgLUkqvvfE3QGmvZA3ZolAYqXYNLs6LURuFhrKzlT89NF3Y4o0NWdnrdZFCQ",
+        "chain": [
+          "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWRtaXNzaW9uIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJhcHByb3ZhbEhhc2giOiI5MmNhN2Q4M2YwMjg5MTZhOTcxYTA1NWJiN2NhYWNmNjNjNzkwN2M5YzdkOWQ5YjBhYzBmMWYzOTJhOTc1YjQxIiwiY2hhbGxlbmdlIjoiY2hhbGxlbmdlLTEiLCJraW5kIjoicm9vdCIsInAiOiJodHRwNi13MS0wMCIsInN1YmplY3QiOiJvcGVyYXRvciIsInRlcm1zIjp7ImFjY291bnQiOiJsYWIiLCJhY3Rpb25zIjpbImNoYXJnZSIsImxvb2t1cCJdLCJidWRnZXQiOiJwb29sLXA3IiwiZGVwdGgiOjEsImVwb2NoIjoxLCJleHAiOjE4MDAwMDAzMDAsImdlbiI6MSwiaG9sZGVyIjoicGxhbm5lciIsImlkIjoicjEiLCJrZXkiOiJyb290MSIsImxpbWl0IjoxMCwibmJmIjoxNzk5OTk5OTkwLCJwYXJlbnQiOiIiLCJwZXIiOjEwLCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.Zc9Y7RPFndysr-EeKZdsdJaZi1YRc8vIFcZdLsKgWnRgpO7hjHnOOJxLivhlBYpMhe7E18ThsgNw0i2zOl1CCw",
+          "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiZGVsZWdhdG9yIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJraW5kIjoiZ3JhbnQiLCJwIjoiaHR0cDYtdzEtMDAiLCJ0ZXJtcyI6eyJhY2NvdW50IjoibGFiIiwiYWN0aW9ucyI6WyJjaGFyZ2UiLCJsb29rdXAiXSwiYnVkZ2V0IjoicG9vbC1wNyIsImRlcHRoIjowLCJlcG9jaCI6MSwiZXhwIjoxODAwMDAwMjQwLCJnZW4iOjEsImhvbGRlciI6ImFnZW50LWEiLCJpZCI6ImctYSIsImtleSI6ImExIiwibGltaXQiOjEwLCJuYmYiOjE3OTk5OTk5OTUsInBhcmVudCI6InIxIiwicGVyIjo2LCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.0ZJ38cUpmww7YMwyLGv54U6l8nKklDduNN0lr9Hgq74xTW6ULcMC0BDv0l-lNZC-u6UWczOqlef0XNqEcN8SCQ"
+        ],
+        "kid": "a1"
+      },
+      "ctx-b": {
+        "appraisal": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXBwcmFpc2VyIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJleHAiOjE4MDAwMDAxMjAsImdlbiI6MSwiaG9sZGVyIjoiYWdlbnQtYiIsImtleSI6ImIxIiwia2luZCI6ImFwcHJhaXNhbCIsIm5iZiI6MTc5OTk5OTk5NSwicCI6Imh0dHA2LXcxLTAwIiwicG9saWN5IjoicnVudGltZS0xIiwic2VydmljZSI6Imh0dHBzOi8vY29tcHV0ZS5leGFtcGxlIn0.Ybcw9pOhPZeXv8c2Z5GCyP8v22l-BypWUqnR_uYQe8Tsxkn-YDeUaXjewx_FtribL0QyuXrzACIxZpfasrSCDA",
+        "chain": [
+          "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWRtaXNzaW9uIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJhcHByb3ZhbEhhc2giOiI5MmNhN2Q4M2YwMjg5MTZhOTcxYTA1NWJiN2NhYWNmNjNjNzkwN2M5YzdkOWQ5YjBhYzBmMWYzOTJhOTc1YjQxIiwiY2hhbGxlbmdlIjoiY2hhbGxlbmdlLTEiLCJraW5kIjoicm9vdCIsInAiOiJodHRwNi13MS0wMCIsInN1YmplY3QiOiJvcGVyYXRvciIsInRlcm1zIjp7ImFjY291bnQiOiJsYWIiLCJhY3Rpb25zIjpbImNoYXJnZSIsImxvb2t1cCJdLCJidWRnZXQiOiJwb29sLXA3IiwiZGVwdGgiOjEsImVwb2NoIjoxLCJleHAiOjE4MDAwMDAzMDAsImdlbiI6MSwiaG9sZGVyIjoicGxhbm5lciIsImlkIjoicjEiLCJrZXkiOiJyb290MSIsImxpbWl0IjoxMCwibmJmIjoxNzk5OTk5OTkwLCJwYXJlbnQiOiIiLCJwZXIiOjEwLCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.Zc9Y7RPFndysr-EeKZdsdJaZi1YRc8vIFcZdLsKgWnRgpO7hjHnOOJxLivhlBYpMhe7E18ThsgNw0i2zOl1CCw",
+          "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiZGVsZWdhdG9yIiwidHlwIjoiaHR0cDYtdzErandzIn0.eyJraW5kIjoiZ3JhbnQiLCJwIjoiaHR0cDYtdzEtMDAiLCJ0ZXJtcyI6eyJhY2NvdW50IjoibGFiIiwiYWN0aW9ucyI6WyJjaGFyZ2UiLCJsb29rdXAiXSwiYnVkZ2V0IjoicG9vbC1wNyIsImRlcHRoIjowLCJlcG9jaCI6MSwiZXhwIjoxODAwMDAwMjQwLCJnZW4iOjEsImhvbGRlciI6ImFnZW50LWIiLCJpZCI6ImctYiIsImtleSI6ImIxIiwibGltaXQiOjEwLCJuYmYiOjE3OTk5OTk5OTUsInBhcmVudCI6InIxIiwicGVyIjo2LCJwb2xpY3kiOiJjcmVkaXRzLTEiLCJwcm9qZWN0IjoicDciLCJwdXJwb3NlIjoic2ltdWxhdGlvbiIsInJvb3QiOiJyMSIsInNlcnZpY2UiOiJodHRwczovL2NvbXB1dGUuZXhhbXBsZSIsInN1cnZpdmUiOnRydWV9fQ.vqH_DCmjnh17je35rTZ4ZYj75nOykYD0sn0ID7P3AMjYZh81Jt34_E_lDd701rk9hzg-_s-I3rKCI_RyVRwrBg"
+        ],
+        "kid": "b1"
+      }
+    }
+  }
+}

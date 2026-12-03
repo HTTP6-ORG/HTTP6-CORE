@@ -1,0 +1,885 @@
+{
+  "$defs": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "appraisal": {
+      "additionalProperties": false,
+      "properties": {
+        "exp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "appraisal"
+        },
+        "nbf": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "policy": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      },
+      "required": [
+        "exp",
+        "gen",
+        "holder",
+        "key",
+        "kind",
+        "nbf",
+        "p",
+        "policy",
+        "service"
+      ],
+      "type": "object"
+    },
+    "approval": {
+      "additionalProperties": false,
+      "properties": {
+        "challenge": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "approval"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "subject": {
+          "$ref": "#/$defs/identifier"
+        },
+        "terms": {
+          "$ref": "#/$defs/terms"
+        }
+      },
+      "required": [
+        "challenge",
+        "kind",
+        "p",
+        "subject",
+        "terms"
+      ],
+      "type": "object"
+    },
+    "checkpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "head": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "const": "checkpoint"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "seq": {
+          "$ref": "#/$defs/integer"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      },
+      "required": [
+        "account",
+        "epoch",
+        "head",
+        "kind",
+        "p",
+        "root",
+        "seq",
+        "service"
+      ],
+      "type": "object"
+    },
+    "closure": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "const": "closure"
+        },
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "permit": {
+          "$ref": "#/$defs/identifier"
+        },
+        "project": {
+          "$ref": "#/$defs/identifier"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "units": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "required": [
+        "account",
+        "at",
+        "epoch",
+        "holder",
+        "intentHash",
+        "kind",
+        "op",
+        "p",
+        "permit",
+        "project",
+        "root",
+        "service",
+        "units"
+      ],
+      "type": "object"
+    },
+    "compact": {
+      "maxLength": 8192,
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "grant": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "grant"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "terms": {
+          "$ref": "#/$defs/terms"
+        }
+      },
+      "required": [
+        "kind",
+        "p",
+        "terms"
+      ],
+      "type": "object"
+    },
+    "hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "header": {
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "Ed25519"
+        },
+        "kid": {
+          "$ref": "#/$defs/identifier"
+        },
+        "typ": {
+          "const": "http6-w1+jws"
+        }
+      },
+      "required": [
+        "alg",
+        "kid",
+        "typ"
+      ],
+      "type": "object"
+    },
+    "identifier": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string"
+    },
+    "integer": {
+      "maximum": 2147483647,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "intent": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "action": {
+          "$ref": "#/$defs/identifier"
+        },
+        "project": {
+          "$ref": "#/$defs/identifier"
+        },
+        "purpose": {
+          "$ref": "#/$defs/identifier"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "units": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "required": [
+        "account",
+        "action",
+        "project",
+        "purpose",
+        "root",
+        "service",
+        "units"
+      ],
+      "type": "object"
+    },
+    "join": {
+      "additionalProperties": false,
+      "properties": {
+        "exp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "join"
+        },
+        "nbf": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "termsHash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "exp",
+        "gen",
+        "holder",
+        "key",
+        "kind",
+        "nbf",
+        "p",
+        "service",
+        "termsHash"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "const": "outcome"
+        },
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "permit": {
+          "$ref": "#/$defs/identifier"
+        },
+        "project": {
+          "$ref": "#/$defs/identifier"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "row": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "units": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "required": [
+        "account",
+        "at",
+        "epoch",
+        "holder",
+        "intentHash",
+        "kind",
+        "op",
+        "p",
+        "permit",
+        "project",
+        "root",
+        "row",
+        "service",
+        "units"
+      ],
+      "type": "object"
+    },
+    "permit": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "budget": {
+          "$ref": "#/$defs/identifier"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "exp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "fence": {
+          "$ref": "#/$defs/integer"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "iat": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "permit"
+        },
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "policy": {
+          "$ref": "#/$defs/identifier"
+        },
+        "project": {
+          "$ref": "#/$defs/identifier"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "units": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "required": [
+        "account",
+        "budget",
+        "epoch",
+        "exp",
+        "fence",
+        "gen",
+        "holder",
+        "iat",
+        "id",
+        "intentHash",
+        "key",
+        "kind",
+        "op",
+        "p",
+        "policy",
+        "project",
+        "root",
+        "service",
+        "units"
+      ],
+      "type": "object"
+    },
+    "recovery": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "checkpointHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "const": "recovery"
+        },
+        "nextEpoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      },
+      "required": [
+        "account",
+        "checkpointHash",
+        "kind",
+        "nextEpoch",
+        "p",
+        "root",
+        "service"
+      ],
+      "type": "object"
+    },
+    "request": {
+      "additionalProperties": false,
+      "properties": {
+        "appraisal": {
+          "$ref": "#/$defs/compact"
+        },
+        "chain": {
+          "items": {
+            "$ref": "#/$defs/compact"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "type": "array"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intent": {
+          "$ref": "#/$defs/intent"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "mode": {
+          "enum": [
+            "execute",
+            "lookup"
+          ]
+        },
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "record": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "appraisal",
+        "chain",
+        "gen",
+        "holder",
+        "intent",
+        "key",
+        "mode",
+        "op",
+        "p",
+        "record"
+      ],
+      "type": "object"
+    },
+    "request_grant": {
+      "additionalProperties": false,
+      "properties": {
+        "exp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "joinHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "request_grant"
+        },
+        "nbf": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "$ref": "#/$defs/identifier"
+            }
+          ]
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "termsHash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "exp",
+        "gen",
+        "joinHash",
+        "key",
+        "kind",
+        "nbf",
+        "p",
+        "parent",
+        "service",
+        "termsHash"
+      ],
+      "type": "object"
+    },
+    "response": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "RESERVED",
+            "COMMITTED",
+            "RECONCILED",
+            "CLOSED",
+            "DENIED",
+            "CONFLICT",
+            "REPLAY",
+            "HELD",
+            "UNCERTAIN",
+            "BUDGET"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/compact"
+            }
+          ]
+        },
+        "op": {
+          "$ref": "#/$defs/identifier"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "recipient": {
+          "$ref": "#/$defs/identifier"
+        },
+        "requestRef": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "code",
+        "evidence",
+        "op",
+        "p",
+        "recipient",
+        "requestRef"
+      ],
+      "type": "object"
+    },
+    "revocation": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "fence": {
+          "$ref": "#/$defs/integer"
+        },
+        "kind": {
+          "const": "revocation"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "at",
+        "epoch",
+        "fence",
+        "kind",
+        "p",
+        "root"
+      ],
+      "type": "object"
+    },
+    "root": {
+      "additionalProperties": false,
+      "properties": {
+        "approvalHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "challenge": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "const": "root"
+        },
+        "p": {
+          "const": "http6-w1-00"
+        },
+        "subject": {
+          "$ref": "#/$defs/identifier"
+        },
+        "terms": {
+          "$ref": "#/$defs/terms"
+        }
+      },
+      "required": [
+        "approvalHash",
+        "challenge",
+        "kind",
+        "p",
+        "subject",
+        "terms"
+      ],
+      "type": "object"
+    },
+    "service": {
+      "pattern": "^https://[a-z0-9.-]{1,100}$",
+      "type": "string"
+    },
+    "terms": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/identifier"
+        },
+        "actions": {
+          "$ref": "#/$defs/actions"
+        },
+        "budget": {
+          "$ref": "#/$defs/identifier"
+        },
+        "depth": {
+          "$ref": "#/$defs/integer"
+        },
+        "epoch": {
+          "$ref": "#/$defs/integer"
+        },
+        "exp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "gen": {
+          "$ref": "#/$defs/integer"
+        },
+        "holder": {
+          "$ref": "#/$defs/identifier"
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "limit": {
+          "$ref": "#/$defs/integer"
+        },
+        "nbf": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "$ref": "#/$defs/identifier"
+            }
+          ]
+        },
+        "per": {
+          "$ref": "#/$defs/integer"
+        },
+        "policy": {
+          "$ref": "#/$defs/identifier"
+        },
+        "project": {
+          "$ref": "#/$defs/identifier"
+        },
+        "purpose": {
+          "$ref": "#/$defs/identifier"
+        },
+        "root": {
+          "$ref": "#/$defs/identifier"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        },
+        "survive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "account",
+        "actions",
+        "budget",
+        "depth",
+        "epoch",
+        "exp",
+        "gen",
+        "holder",
+        "id",
+        "key",
+        "limit",
+        "nbf",
+        "parent",
+        "per",
+        "policy",
+        "project",
+        "purpose",
+        "root",
+        "service",
+        "survive"
+      ],
+      "type": "object"
+    },
+    "timestamp": {
+      "maximum": 253402300799,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/approval"
+    },
+    {
+      "$ref": "#/$defs/root"
+    },
+    {
+      "$ref": "#/$defs/grant"
+    },
+    {
+      "$ref": "#/$defs/appraisal"
+    },
+    {
+      "$ref": "#/$defs/join"
+    },
+    {
+      "$ref": "#/$defs/request_grant"
+    },
+    {
+      "$ref": "#/$defs/permit"
+    },
+    {
+      "$ref": "#/$defs/outcome"
+    },
+    {
+      "$ref": "#/$defs/closure"
+    },
+    {
+      "$ref": "#/$defs/revocation"
+    },
+    {
+      "$ref": "#/$defs/checkpoint"
+    },
+    {
+      "$ref": "#/$defs/recovery"
+    },
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    },
+    {
+      "$ref": "#/$defs/header"
+    }
+  ],
+  "title": "HTTP6 W1 public object and HTTP body grammar"
+}

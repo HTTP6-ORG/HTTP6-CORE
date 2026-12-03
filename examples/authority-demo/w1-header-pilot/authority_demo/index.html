@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Agent authority · HTTP6</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="frame header-content">
+        <span class="wordmark">HTTP6</span>
+        <span>Authority over HTTPS</span>
+      </div>
+    </header>
+    <main class="frame">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="scope">Synthetic approval and keys · One-host demonstration</p>
+          <h1 id="page-title">Agent authority</h1>
+          <p>Follow a human approval from the issuer to two workers. See what the receiving service verifies and whether each request changes the ledger.</p>
+        </div>
+        <div class="controls">
+          <button type="button" id="load-approval" class="button secondary" disabled>Load demo approval</button>
+          <button type="button" id="advance-step" class="button primary" disabled>Send next request</button>
+          <a href="/api/evidence" id="download-evidence" class="download" download hidden>Download signed evidence</a>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true">Connecting to the local demo.</p>
+      </section>
+
+      <div class="panels">
+        <section class="panel" id="approval-panel" aria-labelledby="approval-title">
+          <h2 id="approval-title">Human approval</h2>
+          <p id="approval-empty" class="empty">Load the synthetic approval to view its scope and delegated grants.</p>
+          <div id="approval-live" hidden>
+            <dl class="facts" id="approval-summary"></dl>
+            <h3>Delegated grants</h3>
+            <ul id="worker-list" class="worker-list"></ul>
+            <details id="approval-evidence" hidden>
+              <summary>Inspect signed approval and grants</summary>
+              <pre id="approval-bytes" tabindex="0"></pre>
+            </details>
+          </div>
+        </section>
+
+        <section class="panel" id="request-panel" aria-labelledby="request-title">
+          <h2 id="request-title">Agent requests</h2>
+          <p id="request-empty" class="empty">Each sent request appears here. Select one to inspect its evidence.</p>
+          <ol id="case-list" class="case-list" aria-label="Sent requests"></ol>
+          <div id="request-live" hidden>
+            <h3 id="selected-request-title"></h3>
+            <dl class="facts" id="request-summary"></dl>
+            <details id="wire-evidence">
+              <summary>Inspect HTTP request and response</summary>
+              <pre id="wire-bytes" tabindex="0"></pre>
+            </details>
+          </div>
+        </section>
+
+        <section class="panel" id="receiver-panel" aria-labelledby="receiver-title">
+          <h2 id="receiver-title">Receiving service</h2>
+          <p id="ledger-empty" class="empty">The service ledger appears after the approval is loaded.</p>
+          <dl id="ledger-summary" class="ledger" aria-label="Current ledger" hidden></dl>
+          <div id="receiver-live" hidden>
+            <div id="decision" class="decision">
+              <h3 id="decision-title"></h3>
+              <p id="decision-reason"></p>
+            </div>
+            <dl class="facts" id="audit-summary"></dl>
+            <div id="caller-lineage" hidden>
+              <h3>Verified authority chain</h3>
+              <ol id="lineage-list" class="lineage-list"></ol>
+            </div>
+            <details id="decision-evidence">
+              <summary>Inspect decision evidence and ledger observation</summary>
+              <pre id="decision-bytes" tabindex="0"></pre>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+    <noscript><p class="frame status-message">Enable JavaScript to run the local demonstration in this browser.</p></noscript>
+  </body>
+</html>
